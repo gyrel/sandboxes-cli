@@ -28,5 +28,7 @@ func countHostProcesses() (daemons, shims int, err error) {
 }
 
 func containsGyrelSSHConfig(data string) bool {
-	return strings.Contains(data, "rsbx") || strings.Contains(data, "sandboxesd")
+	// bourn is canonical; rsbx stays recognized so installations that predate
+	// the rename still report their managed entries.
+	return strings.Contains(data, "bourn") || strings.Contains(data, "rsbx") || strings.Contains(data, "sandboxesd")
 }

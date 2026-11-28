@@ -68,17 +68,17 @@ func (r *Runner) mcp(ctx context.Context, args []string) int {
 	case commandAuth:
 		return r.mcpAuth(ctx, args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx mcp: unknown command %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn mcp: unknown command %q\n", args[0])
 		return 2
 	}
 }
 
-const mcpListUsage = `usage: rsbx mcp ls [--format table|json|yaml] [--json] [--quiet]
+const mcpListUsage = `usage: bourn mcp ls [--format table|json|yaml] [--json] [--quiet]
 
 List registered MCP servers.
 `
 
-const mcpRemoveUsage = `usage: rsbx mcp rm [--force] NAME
+const mcpRemoveUsage = `usage: bourn mcp rm [--force] NAME
 
 Remove an MCP server registration.
 `
@@ -183,7 +183,7 @@ func (r *Runner) mcpAdd(ctx context.Context, args []string) int {
 		return r.flagParseFailure("mcp add", err)
 	}
 	if fs.NArg() != 1 || (*command == "" && *remoteURL == "") || (*command != "" && *remoteURL != "") {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp add NAME (--command EXECUTABLE [--args ARG] [--dir PATH] | --url https://HOST/mcp [--header|--secret-header 'Name: value with ${PLACEHOLDER}'])")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp add NAME (--command EXECUTABLE [--args ARG] [--dir PATH] | --url https://HOST/mcp [--header|--secret-header 'Name: value with ${PLACEHOLDER}'])")
 		return 2
 	}
 	if *remoteURL == "" && (len(headerArgs)+len(secretHeaderArgs) > 0) {
@@ -400,7 +400,7 @@ func (r *Runner) mcpCall(ctx context.Context, args []string) int {
 		return r.flagParseFailure("mcp call", err)
 	}
 	if fs.NArg() != 3 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp call SANDBOX SERVER TOOL [--args JSON]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp call SANDBOX SERVER TOOL [--args JSON]")
 		return 2
 	}
 	object, err := validateMCPCallArguments(raw)
@@ -563,17 +563,17 @@ func mcpUsability(server sdk.MCPServer) string {
 	return "usable"
 }
 
-const mcpLoadUsage = `usage: rsbx mcp load NAME --sandbox SANDBOX
+const mcpLoadUsage = `usage: bourn mcp load NAME --sandbox SANDBOX
 
 Attach a previously-registered MCP server to a sandbox's gateway.
 `
 
-const mcpUnloadUsage = `usage: rsbx mcp unload NAME --sandbox SANDBOX
+const mcpUnloadUsage = `usage: bourn mcp unload NAME --sandbox SANDBOX
 
 Detach an MCP server from a running sandbox's gateway.
 `
 
-const mcpInspectUsage = `usage: rsbx mcp inspect NAME [flags]
+const mcpInspectUsage = `usage: bourn mcp inspect NAME [flags]
 
 Show MCP server details.
 `
@@ -774,14 +774,14 @@ func (r *Runner) mcpAuthStatus(ctx context.Context, args []string) int {
 	}
 	name := ""
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth status [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth status [SERVER] [flags]")
 		return 2
 	}
 	if fs.NArg() == 1 {
 		name = fs.Arg(0)
 	}
 	if *all && name != "" {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth status [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth status [SERVER] [flags]")
 		return 2
 	}
 	selected := listFormatTable
@@ -850,18 +850,18 @@ func (r *Runner) mcpAuthRm(ctx context.Context, args []string) int {
 	}
 	name := ""
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth rm [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth rm [SERVER] [flags]")
 		return 2
 	}
 	if fs.NArg() == 1 {
 		name = fs.Arg(0)
 	}
 	if *all && name != "" {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth rm [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth rm [SERVER] [flags]")
 		return 2
 	}
 	if !*all && name == "" {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth rm [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth rm [SERVER] [flags]")
 		return 2
 	}
 	if !*force {
@@ -964,14 +964,14 @@ func (r *Runner) mcpAuthStart(ctx context.Context, args []string) int {
 	}
 	name := ""
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth [SERVER] [flags]")
 		return 2
 	}
 	if fs.NArg() == 1 {
 		name = fs.Arg(0)
 	}
 	if *all && name != "" {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx mcp auth [SERVER] [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn mcp auth [SERVER] [flags]")
 		return 2
 	}
 	_ = verbose

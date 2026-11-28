@@ -45,7 +45,7 @@ func (r *Runner) environment(ctx context.Context, args []string) int {
 	case "rm":
 		return r.environmentRemove(ctx, args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx env %s: unsupported\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn env %s: unsupported\n", args[0])
 		return 1
 	}
 }
@@ -68,12 +68,12 @@ func (r *Runner) environmentPlan(args []string) int {
 	}
 	plan, err := loadEnvironmentPlan(fs.Args(), envfile.ArgumentOverrides{Files: envArgumentFiles, Values: envArguments})
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env plan: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env plan: %s\n", err)
 		return 1
 	}
 	_ = skipHostCommands
 	if err := applyEnvironmentName(&plan, *name); err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env plan: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env plan: %s\n", err)
 		return 1
 	}
 	var out strings.Builder

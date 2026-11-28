@@ -8,7 +8,7 @@ import (
 	"io"
 )
 
-const skillsAddUsage = "usage: rsbx skills add [--force] [--skill NAME]... REPOSITORY\n"
+const skillsAddUsage = "usage: bourn skills add [--force] [--skill NAME]... REPOSITORY\n"
 
 func (r *Runner) addSkills(ctx context.Context, args []string) int {
 	fs := r.newFlagSet("skills add")

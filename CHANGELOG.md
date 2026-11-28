@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.0.87 — 2026-11-28
+
+### Changed
+
+- The canonical executable is now `bourn`; `cmd/bourn` is the release entry
+  point, and help, usage, examples, completion scripts and diagnostics use the
+  new name. The `sandboxes-cli` module and repository names are unchanged.
+- `rsbx` remains a transitional alias: invoking the binary under that name
+  keeps working and prints one deprecation notice per invocation.
+
 ## v0.0.86 — 2026-11-28
 
 ### Fixed

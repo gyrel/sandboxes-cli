@@ -28,6 +28,12 @@ const (
 	answerShortYes = "y"
 	answerYes      = "yes"
 
+	// rootCommandUse is the canonical CLI name. The transition-era rsbx alias
+	// is detected from argv[0] and kept working with a deprecation notice.
+	rootCommandUse          = "bourn"
+	legacyCommandName       = "rsbx"
+	legacyDeprecationNotice = "warning: rsbx is deprecated; use bourn (rsbx keeps working for the transition)."
+
 	actionAllow          = "allow"
 	actionDeny           = "deny"
 	cloneName            = "clone"
@@ -79,6 +85,10 @@ type Runner struct {
 	Err    io.Writer
 	In     io.Reader
 	Socket string
+	// Argv0 is the invocation name used for the transitional rsbx alias. The
+	// package-level Run sets it from os.Args[0]; an empty value disables the
+	// alias notice, which keeps in-process tests quiet by default.
+	Argv0 string
 	// Debug records the -D/--debug flag for the current Run invocation. It
 	// enables structured debug events on Err and selects the version table.
 	// Run resets it so a reused Runner cannot inherit debug mode.
@@ -115,6 +125,9 @@ type Runner struct {
 	debugLogger     *slogx.Logger
 	debugInvalidRaw string
 	debugInvalidErr error
+	// runDepth suppresses the alias notice on nested Run calls such as
+	// `help COMMAND`, which re-enter the dispatcher for one invocation.
+	runDepth int
 }
 
 // NewRunner creates a CLI runner.
@@ -132,13 +145,36 @@ func NewRunner(out, errOut io.Writer) *Runner {
 	}
 }
 
-// Run executes the CLI.
+// Run executes the CLI using the process invocation name for alias detection.
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	return NewRunner(stdout, stderr).Run(ctx, args)
+	return RunWithArgv0(ctx, os.Args[0], args, stdout, stderr)
+}
+
+// RunWithArgv0 executes the CLI with an explicit invocation name. It exists so
+// tests can exercise the transitional rsbx alias without re-execing the binary.
+func RunWithArgv0(ctx context.Context, argv0 string, args []string, stdout, stderr io.Writer) int {
+	runner := NewRunner(stdout, stderr)
+	runner.Argv0 = argv0
+	return runner.Run(ctx, args)
+}
+
+// warnLegacyArgv0 emits the rsbx deprecation notice for one top-level
+// invocation. Nested help dispatch re-enters Run, so callers guard on runDepth.
+func (r *Runner) warnLegacyArgv0() {
+	name := strings.TrimSuffix(filepath.Base(r.Argv0), ".exe")
+	if name != legacyCommandName {
+		return
+	}
+	_, _ = fmt.Fprintln(r.Err, legacyDeprecationNotice)
 }
 
 // Run executes the command tree and returns a process exit code.
 func (r *Runner) Run(ctx context.Context, args []string) (code int) {
+	r.runDepth++
+	defer func() { r.runDepth-- }()
+	if r.runDepth == 1 {
+		r.warnLegacyArgv0()
+	}
 	// Debug is invocation-scoped output selection, not sticky Runner state.
 	// Reset it so a reused Runner cannot carry -D into an unrelated command.
 	r.beginDebug()
@@ -187,7 +223,7 @@ func (r *Runner) Run(ctx context.Context, args []string) (code int) {
 	case "rm", commandRemove, commandDelete:
 		return r.remove(ctx, rest[1:])
 	default:
-		return r.commandError("", fmt.Sprintf("rsbx: unknown command: rsbx %s", rest[0]))
+		return r.commandError("", fmt.Sprintf("%s: unknown command: %s %s", rootCommandUse, rootCommandUse, rest[0]))
 	}
 }
 
@@ -195,7 +231,7 @@ func (r *Runner) Run(ctx context.Context, args []string) (code int) {
 // done=true when the caller should return code. Command parsers register the
 // same flags so they are also accepted after the subcommand.
 func (r *Runner) parseGlobalArgs(args []string) (rest []string, code int, done bool) {
-	global := flag.NewFlagSet("rsbx", flag.ContinueOnError)
+	global := flag.NewFlagSet(rootCommandUse, flag.ContinueOnError)
 	global.SetOutput(io.Discard)
 	r.bindGlobalFlags(global)
 	if err := global.Parse(args); err != nil {
@@ -236,13 +272,13 @@ func (r *Runner) flagParseFailure(cmdPath string, err error) int {
 	if name, ok := strings.CutPrefix(message, "flag provided but not defined: -"); ok {
 		return r.commandError(cmdPath, "unknown flag: --"+name)
 	}
-	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: rsbx %s--help\n", message, commandHintPath(cmdPath))
+	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: bourn %s--help\n", message, commandHintPath(cmdPath))
 	return 2
 }
 
 // commandError prints a reference-compatible command error with its help hint.
 func (r *Runner) commandError(cmdPath, message string) int {
-	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: rsbx %s--help\n", message, commandHintPath(cmdPath))
+	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: bourn %s--help\n", message, commandHintPath(cmdPath))
 	return 1
 }
 
@@ -258,7 +294,7 @@ func daemonStartHint(err error) error {
 	var typed *sdk.Error
 	if errors.As(err, &typed) && typed.Code == stateUnavailable &&
 		(strings.Contains(typed.Message, "dial") || strings.Contains(typed.Message, "connect")) {
-		return errors.New("local daemon is not running; start it with: rsbx daemon start --detach")
+		return errors.New("local daemon is not running; start it with: bourn daemon start --detach")
 	}
 	return err
 }
@@ -396,7 +432,7 @@ func (r *Runner) parseLoginFlags(args []string) (username string, passwordStdin 
 		return "", false, r.flagParseFailure("login", err), false
 	}
 	if fs.NArg() != 0 {
-		return "", false, r.commandError("login", fmt.Sprintf("unknown command %q for %q", fs.Arg(0), "rsbx login")), false
+		return "", false, r.commandError("login", fmt.Sprintf("unknown command %q for %q", fs.Arg(0), "bourn login")), false
 	}
 	switch {
 	case *usernameFlag != "" && !*passwordStdinFlag:
@@ -499,7 +535,7 @@ func (r *Runner) accountLogout(ctx context.Context, args []string) int {
 		return r.flagParseFailure("logout", err)
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx logout [--force]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn logout [--force]")
 		return 2
 	}
 	if !*force && !*forceShort {
@@ -619,7 +655,7 @@ func (r *Runner) secret(ctx context.Context, args []string) int {
 		return code
 	}
 	if len(args) == 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx secret <import|set|ls|list|rm|remove|delete|unset> [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn secret <import|set|ls|list|rm|remove|delete|unset> [flags]")
 		return 2
 	}
 	switch args[0] {
@@ -661,14 +697,14 @@ func (r *Runner) secretRemoveCommand(ctx context.Context, args []string) int {
 		return r.secretRemoveHelp()
 	}
 	if hasFlag(args, allFlag) && hasFlag(args, globalFlag) {
-		_, _ = fmt.Fprintln(r.Err, "error: if any flags in the group [all global] are set none of the others can be; [all global] were all set\n  try: rsbx secret rm --help")
+		_, _ = fmt.Fprintln(r.Err, "error: if any flags in the group [all global] are set none of the others can be; [all global] were all set\n  try: bourn secret rm --help")
 		return 1
 	}
 	if hasFlag(args, allFlag) {
 		return r.serviceSecretRemoveAll(ctx, args)
 	}
 	if hasFlag(args, allSandboxesFlag) && !hasFlag(args, registryFlag) {
-		_, _ = fmt.Fprintln(r.Err, "error: --all-sandboxes requires --registry\n  try: rsbx secret rm --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --all-sandboxes requires --registry\n  try: bourn secret rm --help")
 		return 1
 	}
 	if hasFlag(args, registryFlag) || hasFlag(args, allSandboxesFlag) {
@@ -721,10 +757,10 @@ func (r *Runner) serviceSecretRemoveAll(ctx context.Context, args []string) int 
 	}
 	if !*all || fs.NArg() != 0 {
 		if *all && fs.NArg() != 0 {
-			_, _ = fmt.Fprintln(r.Err, "error: cannot specify a SERVICE argument when using --all\n  try: rsbx secret rm --help")
+			_, _ = fmt.Fprintln(r.Err, "error: cannot specify a SERVICE argument when using --all\n  try: bourn secret rm --help")
 			return 1
 		}
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx secret rm --all [--force]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn secret rm --all [--force]")
 		return 2
 	}
 	client, err := r.client()
@@ -894,7 +930,7 @@ func (r *Runner) unsupportedFamily(name string) int {
 		"move":   "cloud move is unavailable without a tenant",
 		"ttl":    "cloud TTL is unavailable without a tenant",
 	}
-	_, _ = fmt.Fprintf(r.Err, "rsbx %s: unsupported: %s\n", name, reasons[name])
+	_, _ = fmt.Fprintf(r.Err, "bourn %s: unsupported: %s\n", name, reasons[name])
 	return 1
 }
 
@@ -1032,10 +1068,10 @@ func registryRemovalArgumentError(registry string, positionals int, sandboxName 
 		return conflict, 1
 	}
 	if registry == "" || positionals > 1 {
-		return "usage: rsbx secret rm [--registry HOST] [--all-sandboxes | --sandbox NAME]", 2
+		return "usage: bourn secret rm [--registry HOST] [--all-sandboxes | --sandbox NAME]", 2
 	}
 	if positionals == 1 && (sandboxName != "" || global || allSandboxes) {
-		return "error: cannot combine a positional sandbox name with a scope flag\n  try: rsbx secret rm --help", 1
+		return "error: cannot combine a positional sandbox name with a scope flag\n  try: bourn secret rm --help", 1
 	}
 	return "", 0
 }
@@ -1055,10 +1091,10 @@ func registryRemovalScopes(sandboxName string, global, allSandboxes bool) []sdk.
 
 func registryRemovalScopeConflict(global, allSandboxes, sandbox bool) string {
 	if global && allSandboxes {
-		return "error: cannot specify both --global and --all-sandboxes\n  try: rsbx secret rm --help"
+		return "error: cannot specify both --global and --all-sandboxes\n  try: bourn secret rm --help"
 	}
 	if sandbox && (global || allSandboxes) {
-		return "error: cannot combine --sandbox with --global or --all-sandboxes\n  try: rsbx secret rm --help"
+		return "error: cannot combine --sandbox with --global or --all-sandboxes\n  try: bourn secret rm --help"
 	}
 	return ""
 }
@@ -1104,7 +1140,7 @@ func (r *Runner) registrySet(ctx context.Context, args []string) int {
 		return code
 	}
 	if !validRegistryArguments(fs.NArg(), *registry) {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx secret set [--registry HOST] --username USER [--password-stdin] [--all-sandboxes | --sandbox NAME]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn secret set [--registry HOST] --username USER [--password-stdin] [--all-sandboxes | --sandbox NAME]")
 		return 2
 	}
 	if *allSandboxes && *sandboxName != "" {
@@ -1453,7 +1489,7 @@ func formatMemoryMiB(mib uint32) string {
 
 func parseCreatePositionals(positionals []string, nameFlag string) (string, string, []string, error) {
 	if len(positionals) == 0 {
-		return "", "", nil, errors.New("usage: rsbx create AGENT [PATH...] [--name NAME] [--cpus N] [--memory SIZE] [--image REF]")
+		return "", "", nil, errors.New("usage: bourn create AGENT [PATH...] [--name NAME] [--cpus N] [--memory SIZE] [--image REF]")
 	}
 	agent := positionals[0]
 	if err := validateRunAgent(agent); err != nil {
@@ -1847,7 +1883,7 @@ func (r *Runner) parseRemoveOptions(args []string) (removeOptions, bool, error) 
 		return removeOptions{}, false, flagParseError{err: err}
 	}
 	if *all && fs.NArg() != 0 {
-		return removeOptions{}, false, errors.New("usage: rsbx rm [-f|--force] [--format table|json|yaml] SANDBOX... | --all")
+		return removeOptions{}, false, errors.New("usage: bourn rm [-f|--force] [--format table|json|yaml] SANDBOX... | --all")
 	}
 	if !*all && fs.NArg() < 1 {
 		return removeOptions{}, false, errMissingSandboxTargets
@@ -1949,7 +1985,7 @@ func affirmativeAnswer(answer string) bool {
 }
 
 func lifecycleUsage() string {
-	return `usage: rsbx stop [--format table|json|yaml] [--json] [flags] SANDBOX...
+	return `usage: bourn stop [--format table|json|yaml] [--json] [flags] SANDBOX...
 
 Stop one or more sandboxes. Flags may appear before, between or after sandbox
 names; use -- to end flag parsing.
@@ -1958,9 +1994,9 @@ Structured output is an array of {action, resource, name} records, matching
 sbx stop --json.
 
 Examples:
-  rsbx stop --format json api
-  rsbx stop api --format json
-  rsbx stop api --format json worker
+  bourn stop --format json api
+  bourn stop api --format json
+  bourn stop api --format json worker
 
 Flags:
       --grace DURATION            stop grace period
@@ -2066,11 +2102,11 @@ func (r *Runner) client() (sdk.Client, error) {
 }
 
 func (r *Runner) usage() {
-	const help = `Description:
+	help := fmt.Sprintf(`Description:
   Gyrel Sandboxes manages isolated local environments for coding agents.
 
 Usage:
-  rsbx COMMAND
+  %s COMMAND
 
 Sandbox Commands:
   run, attach, create, exec, cp, ls, stop, rm, prune, ports
@@ -2089,21 +2125,21 @@ Unsupported Docker Sandboxes Commands:
   move, ttl, volume
 
 Flags:
-  -h, --help   help for rsbx
+  -h, --help   help for %s
 
 Global Flags:
   -D, --debug         Enable debug logging (structured events on stderr)
       --socket PATH   Local daemon endpoint
 
-Use "rsbx COMMAND --help" for more information about a command.
-`
+Use "%s COMMAND --help" for more information about a command.
+`, rootCommandUse, rootCommandUse, rootCommandUse)
 	if _, err := io.WriteString(r.Out, help); err != nil {
 		r.error(err)
 	}
 }
 
 // sandboxNotFoundError reports an unknown sandbox with the reference wording so
-// every command prints the same message and the `try: rsbx ls` hint.
+// every command prints the same message and the `try: bourn ls` hint.
 type sandboxNotFoundError struct{ name string }
 
 func (e sandboxNotFoundError) Error() string { return fmt.Sprintf("sandbox '%s' not found", e.name) }
@@ -2111,7 +2147,7 @@ func (e sandboxNotFoundError) Error() string { return fmt.Sprintf("sandbox '%s' 
 func (r *Runner) error(err error) {
 	var missing sandboxNotFoundError
 	if errors.As(err, &missing) {
-		_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: rsbx ls\n", missing.Error())
+		_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: bourn ls\n", missing.Error())
 		return
 	}
 	var typed *sdk.Error

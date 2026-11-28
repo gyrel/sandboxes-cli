@@ -484,7 +484,7 @@ func TestStopExternalDaemonRefusesUnprovableIdentity(t *testing.T) {
 		{
 			name:     "endpoint peer unavailable",
 			endpoint: fakeEndpointInspector{err: errors.New("permission denied")},
-			want:     "started outside 'rsbx daemon start'",
+			want:     "started outside 'bourn daemon start'",
 		},
 		{
 			name:      "process identity unavailable",

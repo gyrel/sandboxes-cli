@@ -211,7 +211,7 @@ func (r *Runner) probeCloneEndpoint(ctx context.Context, sandboxName string, end
 			return ctx.Err()
 		}
 	}
-	return fmt.Errorf("the clone endpoint for sandbox %s is not reachable; run 'rsbx stop %s' and 'rsbx run --name %s' to republish it", sandboxName, sandboxName, sandboxName)
+	return fmt.Errorf("the clone endpoint for sandbox %s is not reachable; run 'bourn stop %s' and 'bourn run --name %s' to republish it", sandboxName, sandboxName, sandboxName)
 }
 
 func cloneSourceWorkspaceFromSandbox(sb *sdk.Sandbox) string {

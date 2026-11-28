@@ -96,12 +96,12 @@ func TestGoldenDiagnoseJSON(t *testing.T) {
 		DaemonVersion: "v0.0.50",
 		Sections: []diagnoseSection{
 			{Title: "INSTALLATION", Checks: []diagnoseCheck{
-				{Name: "CLI binary", Status: diagnosePass, Detail: "/usr/local/bin/rsbx"},
+				{Name: "CLI binary", Status: diagnosePass, Detail: "/usr/local/bin/bourn"},
 				{Name: "Binary version", Status: diagnosePass, Detail: "v0.0.50"},
 			}},
 			{Title: "CONNECTION", Checks: []diagnoseCheck{
 				{Name: "Daemon", Status: diagnosePass, Detail: "healthy (v0.0.50)"},
-				{Name: "Authentication", Status: diagnoseWarn, Detail: "not signed in; run rsbx login to enable registry and account features"},
+				{Name: "Authentication", Status: diagnoseWarn, Detail: "not signed in; run bourn login to enable registry and account features"},
 				{Name: "ZFS offset sync", Status: diagnoseSkip, Detail: "state directory is not on ZFS"},
 			}},
 		},

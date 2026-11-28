@@ -101,12 +101,12 @@ const (
 	schemeHTTP                  = "http"
 )
 
-const policyCheckUsage = `usage: rsbx policy check SANDBOX IP PORT [PROTOCOL]
+const policyCheckUsage = `usage: bourn policy check SANDBOX IP PORT [PROTOCOL]
 
 Evaluate a request against a sandbox's stored network rules.
 `
 
-const policyCheckNetworkUsage = `usage: rsbx policy check network [--sandbox NAME] [--protocol tcp|udp] [--method METHOD] [--format table|json|yaml] [--json] TARGET
+const policyCheckNetworkUsage = `usage: bourn policy check network [--sandbox NAME] [--protocol tcp|udp] [--method METHOD] [--format table|json|yaml] [--json] TARGET
 
 Evaluate an IPv4[:PORT], IPv6[:PORT], domain[:PORT], or http(s) URL target.
 Bare targets without a port default to 443. JSON and YAML emit sbx's verdict
@@ -114,31 +114,31 @@ shape: action, allowed, context, governance, resource_type, resource_value,
 target and type. Exit 0 when allowed, 1 when denied.
 `
 
-const policyCheckFilesystemUsage = `usage: rsbx policy check filesystem --sandbox NAME [--write] PATH
+const policyCheckFilesystemUsage = `usage: bourn policy check filesystem --sandbox NAME [--write] PATH
 
 Evaluate whether a guest path is readable or writable.
 `
 
-const policyInitUsage = `usage: rsbx policy init allow-all|balanced|deny-all
+const policyInitUsage = `usage: bourn policy init allow-all|balanced|deny-all
 
 Set the global default policy profile.
 `
 
-const policyProfileUsage = `usage: rsbx policy profile [ls]
+const policyProfileUsage = `usage: bourn policy profile [ls]
 
 Show the global default policy profile. ls lists governance profiles.
 `
 
 func policyMutateUsage(action string) string {
-	return fmt.Sprintf(`usage: rsbx policy %s SANDBOX CIDR[:PORT]
-       rsbx policy %s network [--sandbox NAME] CIDR[:PORT]|DOMAIN
+	return fmt.Sprintf(`usage: bourn policy %s SANDBOX CIDR[:PORT]
+       bourn policy %s network [--sandbox NAME] CIDR[:PORT]|DOMAIN
 
 Add or remove a network policy rule.
 `, action, action)
 }
 
 func policyMutateNetworkUsage(action string) string {
-	return fmt.Sprintf(`usage: rsbx policy %s network [--sandbox NAME] [--method M[,M...]] [--path GLOB] [--query NAME=GLOB] CIDR[:PORT]|DOMAIN
+	return fmt.Sprintf(`usage: bourn policy %s network [--sandbox NAME] [--method M[,M...]] [--path GLOB] [--query NAME=GLOB] CIDR[:PORT]|DOMAIN
 
 Flags may appear before, between or after arguments; use -- to end flag parsing.
 HTTP selectors require daemon API 0.0.31 or newer.
@@ -190,7 +190,7 @@ func (r *Runner) policy(ctx context.Context, args []string) int {
 	case helpCommand, helpShort, helpFlag:
 		return r.showCommandHelp(policyHelp())
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx policy: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn policy: unknown subcommand %q\n", args[0])
 		_, _ = fmt.Fprint(r.Err, policyUsage)
 		return 2
 	}
@@ -203,7 +203,7 @@ func (r *Runner) policyRefresh(ctx context.Context, args []string) int {
 		return r.showCommandHelp(policyRefreshHelp())
 	}
 	if len(args) != 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy refresh")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy refresh")
 		return 2
 	}
 	client, err := r.client()
@@ -234,7 +234,7 @@ func (r *Runner) policyReset(ctx context.Context, args []string) int {
 		if arg == helpFlag || arg == helpShort {
 			return r.showCommandHelp(policyResetHelp())
 		}
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy reset [--force]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy reset [--force]")
 		return 2
 	}
 	client, err := r.client()
@@ -497,7 +497,7 @@ func (r *Runner) applyPolicyRemovals(ctx context.Context, client sdk.Client, tar
 }
 
 func (r *Runner) policyRemoveError(message string) int {
-	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: rsbx policy rm network --help\n", message)
+	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: bourn policy rm network --help\n", message)
 	return 1
 }
 
@@ -580,7 +580,7 @@ func policyRemovalByID(candidates []policyRemoval, ruleID string) (policyRemoval
 			return candidates[i], nil
 		}
 	}
-	return policyRemoval{}, fmt.Errorf("remove network rule: rule %q not found; use \"rsbx policy ls --wide\" to find rule IDs", ruleID)
+	return policyRemoval{}, fmt.Errorf("remove network rule: rule %q not found; use \"bourn policy ls --wide\" to find rule IDs", ruleID)
 }
 
 func policyRemovalByResource(candidates []policyRemoval, resource sdk.NetworkRule) ([]policyRemoval, error) {
@@ -591,7 +591,7 @@ func policyRemovalByResource(candidates []policyRemoval, resource sdk.NetworkRul
 		}
 	}
 	if len(matched) == 0 {
-		return nil, fmt.Errorf("remove network rule: no rule matches resource %q; use \"rsbx policy ls --wide\" to find rule IDs", policyRemovalResource(resource))
+		return nil, fmt.Errorf("remove network rule: no rule matches resource %q; use \"bourn policy ls --wide\" to find rule IDs", policyRemovalResource(resource))
 	}
 	return matched, nil
 }
@@ -1064,7 +1064,7 @@ func policyRuleProtocols(rule *policyRuleJSON) []string {
 }
 
 func (r *Runner) policyListError(message string) int {
-	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: rsbx policy ls --help\n", message)
+	_, _ = fmt.Fprintf(r.Err, "error: %s\n  try: bourn policy ls --help\n", message)
 	return 1
 }
 
@@ -1966,7 +1966,7 @@ func evaluatePolicy(allow, deny []sdk.NetworkRule, protocol string, ip net.IP, p
 
 const filesystemKeyword = "filesystem"
 
-const policyUsage = `Usage: rsbx policy COMMAND
+const policyUsage = `Usage: bourn policy COMMAND
 
 Commands:
   ls [SANDBOX] [--type all|network|filesystem] [--source local|org|kit]

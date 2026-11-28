@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	runUsage = `usage: rsbx run [flags] [AGENT] [PATH...] [-- AGENT_ARGS...]
+	runUsage = `usage: bourn run [flags] [AGENT] [PATH...] [-- AGENT_ARGS...]
 
 Create a local sandbox, start it, and attach to an agent. This command uses the
 local Gyrel daemon; cloud sandboxes and remote/OCI kits are not supported here.
@@ -31,16 +31,16 @@ as a read-only subpath mount. Agent arguments after -- are passed to the agent.
 Without --name, the sandbox name is <agent>-<workspace-basename>. The default
 workspace is the current directory, so the basename is taken from the current
 directory when PATH is omitted. An existing sandbox with that name is reused
-only when its agent, image, and workspaces match: on a terminal, rsbx asks
-first; without a terminal, it reuses automatically. Otherwise rsbx creates a
-fresh sandbox. --new always creates a fresh sandbox. With --name, rsbx reuses
+only when its agent, image, and workspaces match: on a terminal, bourn asks
+first; without a terminal, it reuses automatically. Otherwise bourn creates a
+fresh sandbox. --new always creates a fresh sandbox. With --name, bourn reuses
 and restarts that sandbox unless --new is also set. A different existing agent
 is refused; a different image keeps the existing image with a warning.
 --replace deletes and recreates an existing --name sandbox instead of reusing
 it, including when the requested agent differs.
-With --detach, rsbx creates or starts the sandbox, prints its ID, and exits.
+With --detach, bourn creates or starts the sandbox, prints its ID, and exits.
 --rm removes the sandbox after the attached agent session exits.
-When stderr is a terminal, rsbx shows a live deployment progress indicator on
+When stderr is a terminal, bourn shows a live deployment progress indicator on
 stderr; stdout and exit codes are unchanged. --no-progress suppresses it.
 --clone uses a read-only host Git source and a private in-guest clone. The
 source must be the root of a Git repository with a .git directory.
@@ -80,12 +80,12 @@ Flags:
   -h, --help                      help for run
 
 Examples:
-  rsbx run shell
-  rsbx run codex ./project /path/to/docs:ro
-  rsbx run shell -- --version
-  rsbx run --name dev-shell --detach shell
-  rsbx run --new --name clean-shell --detach shell
-  rsbx run --replace --name dev-shell --detach shell
+  bourn run shell
+  bourn run codex ./project /path/to/docs:ro
+  bourn run shell -- --version
+  bourn run --name dev-shell --detach shell
+  bourn run --new --name clean-shell --detach shell
+  bourn run --replace --name dev-shell --detach shell
 `
 
 	shellAgent        = "shell"
@@ -226,10 +226,10 @@ func (r *Runner) run(ctx context.Context, args []string) int {
 			return r.commandError(commandRun, message)
 		}
 		if flagErr, ok := asUnknownRunFlag(err); ok {
-			_, _ = fmt.Fprintf(r.Err, "error: unknown flag: --%s\n  try: rsbx run --help\n", strings.TrimLeft(flagErr.flag, "-"))
+			_, _ = fmt.Fprintf(r.Err, "error: unknown flag: --%s\n  try: bourn run --help\n", strings.TrimLeft(flagErr.flag, "-"))
 			return 1
 		}
-		_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 		_, _ = fmt.Fprint(r.Err, runUsage)
 		return 2
 	}
@@ -238,19 +238,19 @@ func (r *Runner) run(ctx context.Context, args []string) int {
 	}
 	agent, workspacePaths, workspacesExplicit, err := parseRunPositionals(positionals)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 		return 2
 	}
 	workspacePaths, workspacesExplicit, err = prepareRunKitOptions(ctx, &opts, &agent, workspacePaths, workspacesExplicit)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 		return 2
 	}
 	if err := prepareRunCloneSource(ctx, &opts, agent, workspacePaths); err != nil {
 		return r.runWorkspaceError(err)
 	}
 	if err := validateRunRequest(opts, agent); err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 		if errors.Is(err, errRunAgentRequired) {
 			_, _ = fmt.Fprint(r.Err, runUsage)
 		}
@@ -262,7 +262,7 @@ func (r *Runner) run(ctx context.Context, args []string) int {
 	}
 	resources, err := r.prepareRunResources(&opts)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 		return 2
 	}
 	r.debug(ctx, debugEventRunPrepare,
@@ -312,7 +312,7 @@ func (r *Runner) runWorkspaceError(err error) int {
 		_, _ = fmt.Fprintf(r.Err, "error: %v\n", err)
 		return 1
 	}
-	_, _ = fmt.Fprintf(r.Err, "rsbx run: %v\n", err)
+	_, _ = fmt.Fprintf(r.Err, "bourn run: %v\n", err)
 	return 2
 }
 

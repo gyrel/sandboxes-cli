@@ -31,7 +31,7 @@ func fakeSetupDetector(options fakeSetupOptions) setupDetector {
 	return setupDetector{
 		goos:       "darwin",
 		goarch:     "arm64",
-		socket:     "/tmp/rsbx-test/sandboxesd.sock",
+		socket:     "/tmp/bourn-test/sandboxesd.sock",
 		runtimeDir: options.runtimeDir,
 		lookPath: func(name string) (string, error) {
 			if path, ok := binaries[name]; ok {
@@ -257,7 +257,7 @@ func TestSetupCommandHelpAndInvalidArguments(t *testing.T) {
 		if code := runner.Run(context.Background(), []string{"setup", "--help"}); code != 0 {
 			t.Fatalf("exit=%d output=%q", code, out.String())
 		}
-		for _, want := range []string{"EXPERIMENTAL", "rsbx setup", "--format", "read-only"} {
+		for _, want := range []string{"EXPERIMENTAL", "bourn setup", "--format", "read-only"} {
 			if !strings.Contains(out.String(), want) {
 				t.Errorf("help lacks %q: %s", want, out.String())
 			}

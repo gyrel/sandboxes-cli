@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	versionNoArgsMessage  = "rsbx: 'rsbx version' accepts no arguments"
+	versionNoArgsMessage  = "bourn: 'bourn version' accepts no arguments"
 	versionFlagGroupError = "if any flags in the group [format json] are set none of the others can be; [format json] were all set"
 )
 
@@ -112,9 +112,9 @@ func (r *Runner) version(ctx context.Context, args []string) int {
 	}
 
 	if report.Client.Revision != "" {
-		_, _ = fmt.Fprintf(r.Out, "rsbx version %s %s\n", report.Client.Version, report.Client.Revision)
+		_, _ = fmt.Fprintf(r.Out, "bourn version %s %s\n", report.Client.Version, report.Client.Revision)
 	} else {
-		_, _ = fmt.Fprintf(r.Out, "rsbx version %s\n", report.Client.Version)
+		_, _ = fmt.Fprintf(r.Out, "bourn version %s\n", report.Client.Version)
 	}
 	return 0
 }

@@ -20,7 +20,7 @@ import (
 const (
 	// settingsUsage references the legacy-compat ~/.config/rheic directory,
 	// retained so existing settings files keep loading without a migration.
-	settingsUsage = `Usage: rsbx settings COMMAND
+	settingsUsage = `Usage: bourn settings COMMAND
 
 View and manage host settings in ~/.config/rheic/settings.toml. The catalog
 lists the pinned Docker Sandboxes matrix; Gyrel consumes the documented
@@ -42,22 +42,22 @@ defaults.cpus, defaults.memory_mib, sandbox.disk.dockerVolume,
 mcp.remote.allowedHosts (restart required).
 Unknown keys are rejected.
 `
-	settingsListUsage = `usage: rsbx settings ls [--format table|json|yaml] [--json]
+	settingsListUsage = `usage: bourn settings ls [--format table|json|yaml] [--json]
 
 List the full setting catalog and the effective source of each value. JSON and
 YAML records use sbx's field names and keep booleans and integers typed.
 `
-	settingsGetUsage = `usage: rsbx settings get KEY [--json] [--format table|json|yaml]
+	settingsGetUsage = `usage: bourn settings get KEY [--json] [--format table|json|yaml]
 
 Print one setting value or its full catalog record. --json and --format json
 emit the same typed record as settings ls; without them the scalar is printed.
 `
-	settingsSetUsage = `usage: rsbx settings set KEY VALUE [--json] [--format table|json|yaml]
+	settingsSetUsage = `usage: bourn settings set KEY VALUE [--json] [--format table|json|yaml]
 
 Set a validated setting override in the host settings file. A note is printed
 to stderr when the key requires a daemon restart.
 `
-	settingsUnsetUsage = `usage: rsbx settings unset KEY
+	settingsUnsetUsage = `usage: bourn settings unset KEY
 
 Remove a setting override and restore the built-in default.
 `
@@ -99,7 +99,7 @@ func (r *Runner) settings(args []string) int {
 	case commandUnset:
 		return r.settingsUnset(args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx settings: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn settings: unknown subcommand %q\n", args[0])
 		_, _ = fmt.Fprint(r.Err, settingsUsage)
 		return 2
 	}
@@ -304,7 +304,7 @@ func (r *Runner) settingsGet(args []string) int {
 		return r.flagParseFailure("settings get", err)
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx settings get KEY [--json]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn settings get KEY [--json]")
 		return 2
 	}
 	values, err := settings.Load(r.settingsPath())

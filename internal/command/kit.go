@@ -19,7 +19,7 @@ import (
 	"github.com/gyrel/sandboxes-cli/internal/kit"
 )
 
-const kitUsage = `Usage: rsbx kit COMMAND
+const kitUsage = `Usage: bourn kit COMMAND
 
 Manage local Gyrel kits, the supported Docker Kits v2 sandbox subset and
 Docker kit v3 descriptors (offline inspection only; no kit builder is
@@ -33,12 +33,12 @@ Commands:
   validate REFERENCE [--offline]            validate a kit directory or .zip
 `
 
-const kitInspectUsage = `usage: rsbx kit inspect FILE_OR_DIR [--format table|json|yaml] [--json]
+const kitInspectUsage = `usage: bourn kit inspect FILE_OR_DIR [--format table|json|yaml] [--json]
 
 Validate and print a local kit definition.
 `
 
-const kitListUsage = `usage: rsbx kit ls [DIR]
+const kitListUsage = `usage: bourn kit ls [DIR]
 
 List local .yaml kit files in DIR (default: current directory).
 `
@@ -64,7 +64,7 @@ func (r *Runner) kit(args []string) int {
 	case commandPack:
 		return r.kitPack(args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx kit: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn kit: unknown subcommand %q\n", args[0])
 		return 2
 	}
 }

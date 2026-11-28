@@ -78,7 +78,7 @@ func TestParseSkillNamesFlattens(t *testing.T) {
 func TestRedactRepositoryTextRemovesHostPaths(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	scratch := filepath.Join(t.TempDir(), "rsbx-skills-1")
+	scratch := filepath.Join(t.TempDir(), "bourn-skills-1")
 	repo := skillRepository{Location: filepath.Join(t.TempDir(), "acme"), Display: "acme"}
 	text := "fatal: '" + repo.Location + "' at " + scratch + "/checkout and " + home + "/x"
 	got := redactRepositoryText(text, repo, scratch)

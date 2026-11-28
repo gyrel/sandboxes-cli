@@ -26,7 +26,7 @@ func TestUnknownCommand(t *testing.T) {
 	if code := Run(context.Background(), []string{"unknown"}, &out, &out); code != 1 {
 		t.Fatalf("exit code %d", code)
 	}
-	want := "error: rsbx: unknown command: rsbx unknown\n  try: rsbx --help\n"
+	want := "error: bourn: unknown command: bourn unknown\n  try: bourn --help\n"
 	if out.String() != want {
 		t.Fatalf("output %q, want %q", out.String(), want)
 	}
@@ -49,8 +49,8 @@ func TestDocumentedTopLevelAliasesDispatch(t *testing.T) {
 		if strings.Contains(out.String(), "unknown command") {
 			t.Fatalf("%s: reported unknown command: %q", test.alias, out.String())
 		}
-		if !strings.Contains(out.String(), "rsbx "+test.helpWord) {
-			t.Fatalf("%s: help did not describe rsbx %s: %q", test.alias, test.helpWord, out.String())
+		if !strings.Contains(out.String(), "bourn "+test.helpWord) {
+			t.Fatalf("%s: help did not describe bourn %s: %q", test.alias, test.helpWord, out.String())
 		}
 	}
 }
@@ -361,7 +361,7 @@ func TestSecretRemoveAllSandboxesRequiresRegistryBeforeConnecting(t *testing.T) 
 	if code := runner.Run(context.Background(), []string{"secret", "rm", "--all-sandboxes", "--force"}); code != 1 {
 		t.Fatalf("exit=%d output=%q", code, out.String())
 	}
-	want := "error: --all-sandboxes requires --registry\n  try: rsbx secret rm --help\n"
+	want := "error: --all-sandboxes requires --registry\n  try: bourn secret rm --help\n"
 	if out.String() != want {
 		t.Fatalf("output=%q, want %q", out.String(), want)
 	}
@@ -442,11 +442,11 @@ func TestSecretRemovalRejectsDockerScopeConflictsBeforeConnecting(t *testing.T) 
 		args []string
 		want string
 	}{
-		{args: []string{"secret", "rm", "--all", "--global"}, want: "error: if any flags in the group [all global] are set none of the others can be; [all global] were all set\n  try: rsbx secret rm --help\n"},
-		{args: []string{"secret", "rm", "--global", "--sandbox", "sample", "github"}, want: "error: cannot specify both --global and --sandbox\n  try: rsbx secret rm --help\n"},
-		{args: []string{"secret", "rm", "--registry", "ghcr.io", "--all-sandboxes", "--sandbox", "sample"}, want: "error: cannot combine --sandbox with --global or --all-sandboxes\n  try: rsbx secret rm --help\n"},
-		{args: []string{"secret", "rm", "--registry", "ghcr.io", "legacy-scope", "--sandbox", "sample"}, want: "error: cannot combine a positional sandbox name with a scope flag\n  try: rsbx secret rm --help\n"},
-		{args: []string{"secret", "rm", "legacy-scope", "github", "--sandbox", "sample"}, want: "error: accepts at most 1 SERVICE argument when --global or --sandbox is used\n  try: rsbx secret rm --help\n"},
+		{args: []string{"secret", "rm", "--all", "--global"}, want: "error: if any flags in the group [all global] are set none of the others can be; [all global] were all set\n  try: bourn secret rm --help\n"},
+		{args: []string{"secret", "rm", "--global", "--sandbox", "sample", "github"}, want: "error: cannot specify both --global and --sandbox\n  try: bourn secret rm --help\n"},
+		{args: []string{"secret", "rm", "--registry", "ghcr.io", "--all-sandboxes", "--sandbox", "sample"}, want: "error: cannot combine --sandbox with --global or --all-sandboxes\n  try: bourn secret rm --help\n"},
+		{args: []string{"secret", "rm", "--registry", "ghcr.io", "legacy-scope", "--sandbox", "sample"}, want: "error: cannot combine a positional sandbox name with a scope flag\n  try: bourn secret rm --help\n"},
+		{args: []string{"secret", "rm", "legacy-scope", "github", "--sandbox", "sample"}, want: "error: accepts at most 1 SERVICE argument when --global or --sandbox is used\n  try: bourn secret rm --help\n"},
 	}
 	for _, test := range tests {
 		var out bytes.Buffer
@@ -477,7 +477,7 @@ func TestSecretRemoveAllRejectsServiceArgumentLikeDocker(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"secret", "rm", "--all", "synthetic-invalid-service"}); code != 1 {
 		t.Fatalf("exit=%d output=%q", code, out.String())
 	}
-	want := "error: cannot specify a SERVICE argument when using --all\n  try: rsbx secret rm --help\n"
+	want := "error: cannot specify a SERVICE argument when using --all\n  try: bourn secret rm --help\n"
 	if out.String() != want || clientCalled {
 		t.Fatalf("output=%q client-called=%t, want %q without client call", out.String(), clientCalled, want)
 	}
@@ -675,10 +675,10 @@ func TestLoginArgumentErrorsMatchReference(t *testing.T) {
 		args []string
 		want string
 	}{
-		{args: []string{"login", "extra-arg"}, want: "error: unknown command \"extra-arg\" for \"rsbx login\"\n  try: rsbx login --help\n"},
-		{args: []string{"login", "--username", "alice"}, want: "error: --username requires --password-stdin\n  try: rsbx login --help\n"},
-		{args: []string{"login", "--password-stdin"}, want: "error: --password-stdin requires --username\n  try: rsbx login --help\n"},
-		{args: []string{"login", "--bogus"}, want: "error: unknown flag: --bogus\n  try: rsbx login --help\n"},
+		{args: []string{"login", "extra-arg"}, want: "error: unknown command \"extra-arg\" for \"bourn login\"\n  try: bourn login --help\n"},
+		{args: []string{"login", "--username", "alice"}, want: "error: --username requires --password-stdin\n  try: bourn login --help\n"},
+		{args: []string{"login", "--password-stdin"}, want: "error: --password-stdin requires --username\n  try: bourn login --help\n"},
+		{args: []string{"login", "--bogus"}, want: "error: unknown flag: --bogus\n  try: bourn login --help\n"},
 	} {
 		var out bytes.Buffer
 		clientCalled := false

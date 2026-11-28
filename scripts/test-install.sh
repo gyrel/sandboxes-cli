@@ -3,7 +3,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 installer="$root/scripts/install.sh"
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/rsbx-install-test.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/bourn-install-test.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
 if RSBX_NO_VERIFY=1 "$installer" --dir "$tmp/should-not-exist" >"$tmp/out" 2>"$tmp/err"; then
@@ -66,11 +66,11 @@ for invalid_version in 'v0.0.042' '../../other/repo' '--repo'; do
   fi
 done
 
-cat > "$tmp/rsbx-fixture" <<'FIXTURE'
+cat > "$tmp/bourn-fixture" <<'FIXTURE'
 #!/bin/sh
 printf 'RSBX_INSTALL_FIXTURE_OK\n'
 FIXTURE
-chmod 0755 "$tmp/rsbx-fixture"
+chmod 0755 "$tmp/bourn-fixture"
 
 if [ "$(uname -s)" = Darwin ]; then
   mkdir -p "$tmp/mock-sign-fail" "$tmp/mock-verify-fail" "$tmp/mock-xattr-fail"
@@ -101,7 +101,7 @@ MOCK
       verify) expected='could not verify the ad-hoc signature' ;;
       xattr) expected='could not remove the macOS quarantine attribute' ;;
     esac
-    if PATH="$mock:$PATH" RSBX_NO_VERIFY=1 "$installer" --file "$tmp/rsbx-fixture" --dir "$destination" >"$tmp/out" 2>"$tmp/err"; then
+    if PATH="$mock:$PATH" RSBX_NO_VERIFY=1 "$installer" --file "$tmp/bourn-fixture" --dir "$destination" >"$tmp/out" 2>"$tmp/err"; then
       printf 'installer ignored macOS %s failure\n' "$control" >&2
       exit 1
     fi
@@ -110,16 +110,20 @@ MOCK
       cat "$tmp/err" >&2
       exit 1
     fi
-    if [ -e "$destination/rsbx" ]; then
+    if [ -e "$destination/bourn" ]; then
       printf 'installer wrote a binary after macOS %s failure\n' "$control" >&2
       exit 1
     fi
   done
 fi
 
-RSBX_NO_VERIFY=1 "$installer" --file "$tmp/rsbx-fixture" --dir "$tmp/offline-bin" >"$tmp/out"
-if [ "$("$tmp/offline-bin/rsbx")" != 'RSBX_INSTALL_FIXTURE_OK' ]; then
+RSBX_NO_VERIFY=1 "$installer" --file "$tmp/bourn-fixture" --dir "$tmp/offline-bin" >"$tmp/out"
+if [ "$("$tmp/offline-bin/bourn")" != 'RSBX_INSTALL_FIXTURE_OK' ]; then
   printf 'offline local-file install did not preserve the executable\n' >&2
+  exit 1
+fi
+if [ "$("$tmp/offline-bin/rsbx")" != 'RSBX_INSTALL_FIXTURE_OK' ]; then
+  printf 'offline local-file install did not create the rsbx alias\n' >&2
   exit 1
 fi
 

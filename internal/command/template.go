@@ -13,7 +13,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const templateUsage = `Usage: rsbx template COMMAND
+const templateUsage = `Usage: bourn template COMMAND
 
 Commands:
   ls [--format table|json|yaml]   list built-in agent template images
@@ -26,12 +26,12 @@ save SANDBOX TAG [--output PATH]  capture a sandbox into a template image
   (template management requires daemon template support, API 0.0.33+)
 `
 
-const templateListUsage = `usage: rsbx template ls [--format table|json|yaml] [--json]
+const templateListUsage = `usage: bourn template ls [--format table|json|yaml] [--json]
 
 List built-in agent template images.
 `
 
-const templateInspectUsage = `usage: rsbx template inspect NAME [--json]
+const templateInspectUsage = `usage: bourn template inspect NAME [--json]
 
 Show the pinned image, command and status for one template.
 `
@@ -71,7 +71,7 @@ func (r *Runner) template(ctx context.Context, args []string) int {
 	case "export":
 		return r.templateExport(ctx, args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx template: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn template: unknown subcommand %q\n", args[0])
 		return 2
 	}
 }

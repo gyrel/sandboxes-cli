@@ -325,7 +325,7 @@ func displayPortProtocol(protocol, hostIP string) string {
 	return base + family
 }
 
-const portsUsage = `usage: rsbx ports [--publish SPEC] [--unpublish SPEC] [--format table|json|yaml] SANDBOX
+const portsUsage = `usage: bourn ports [--publish SPEC] [--unpublish SPEC] [--format table|json|yaml] SANDBOX
 
 List, publish or unpublish sandbox ports. Flags may appear before, between or
 after arguments; use -- to end flag parsing.

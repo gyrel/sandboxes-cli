@@ -9,7 +9,7 @@ import (
 	"os"
 )
 
-const skillsRemoveUsage = `usage: rsbx skills rm [--force] NAME
+const skillsRemoveUsage = `usage: bourn skills rm [--force] NAME
 
 Remove one skill that Gyrel imported. Directories in the skills store that are
 not recorded in Gyrel's registry are never removed. Without --force, an

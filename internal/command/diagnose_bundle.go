@@ -1098,7 +1098,7 @@ func (r *Runner) buildDiagnoseBundle(ctx context.Context, opts diagnoseBundleOpt
 const diagnoseBundleReadme = `GYREL diagnose bundle
 =====================
 
-This archive was produced by "rsbx diagnose --bundle". It is a redacted
+This archive was produced by "bourn diagnose --bundle". It is a redacted
 snapshot for bug reports. manifest.json holds the machine-readable file
 inventory with SHA-256 digests and sizes, the bundle operation id, the
 platform identity and the list of limits that shaped this bundle.
@@ -1142,7 +1142,7 @@ Paranoid mode
   never leave the host.
 
 Sharing
-  Verify the archive first: rsbx diagnose --verify FILE. Then attach the
+  Verify the archive first: bourn diagnose --verify FILE. Then attach the
   .tar.gz file to a GitHub issue on the gyrel/sandboxes-cli repository. The
   scan is heuristic: a clean scan does not prove the bundle is safe to share.
 `

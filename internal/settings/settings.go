@@ -201,7 +201,7 @@ func Save(path string, values Values) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return fmt.Errorf("create settings directory: %w", err)
 	}
-	body := "# Gyrel host settings. Managed by rsbx settings; do not put secrets here.\n"
+	body := "# Gyrel host settings. Managed by bourn settings; do not put secrets here.\n"
 	if entries := settingsEntries(values); len(entries) > 0 {
 		body += strings.Join(entries, "\n") + "\n"
 	}

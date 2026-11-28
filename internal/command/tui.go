@@ -98,7 +98,7 @@ func (r *Runner) tui(ctx context.Context, args []string) int {
 		return r.flagParseFailure("tui", parseErr.err)
 	}
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx tui: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn tui: %v\n", err)
 		return 2
 	}
 	client, err := r.client()
@@ -110,11 +110,11 @@ func (r *Runner) tui(ctx context.Context, args []string) int {
 
 	screen, err := tcell.NewScreen()
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx tui: terminal unavailable: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn tui: terminal unavailable: %v\n", err)
 		return 1
 	}
 	if err := screen.Init(); err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx tui: terminal initialization failed: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn tui: terminal initialization failed: %v\n", err)
 		return 1
 	}
 	return runDashboard(ctx, screen, client, refreshEvery, r)
@@ -403,7 +403,7 @@ func dashboardKeyAction(event *tcell.EventKey, model *dashboardModel, ctx contex
 		}
 	case "a", "A":
 		if len(model.items) > 0 {
-			model.notice = "attach: run rsbx attach " + model.items[model.selected].Name + " from a shell"
+			model.notice = "attach: run bourn attach " + model.items[model.selected].Name + " from a shell"
 		}
 	}
 	return false
@@ -547,7 +547,7 @@ func drawSandboxPanel(screen dashboardScreen, model *dashboardModel, leftWidth, 
 		drawDashboardDetails(screen, &model.items[model.selected], detailX, width, height, primary, accent, muted, warm)
 	case model.errorText() == "":
 		drawText(screen, detailX, 13, "No sandboxes yet", primary, width-detailX-2)
-		drawText(screen, detailX, 15, "Start one with rsbx run", muted, width-detailX-2)
+		drawText(screen, detailX, 15, "Start one with bourn run", muted, width-detailX-2)
 	}
 }
 

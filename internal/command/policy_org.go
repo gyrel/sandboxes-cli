@@ -61,7 +61,7 @@ func (r *Runner) policyOrg(ctx context.Context, args []string) int {
 		return r.flagParseFailure("policy org", err)
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy org [--format table|json|yaml]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy org [--format table|json|yaml]")
 		return 2
 	}
 	selected, err := resolveOperationFormat(*format, *jsonOutput)

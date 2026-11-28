@@ -92,14 +92,14 @@ func TestDaemonGrammarAndExitCodes(t *testing.T) {
 		wantPolicy  string
 		wantNoEvent bool
 	}{
-		{name: "no subcommand", args: []string{"daemon"}, wantCode: 2, wantOut: []string{"Usage: rsbx daemon COMMAND"}},
-		{name: "root help", args: []string{"daemon", "--help"}, wantOut: []string{"Description:", "  rsbx daemon COMMAND", "log-level"}},
-		{name: "start help", args: []string{"daemon", "start", "--help"}, wantOut: []string{"Usage:", "  rsbx daemon start", "--detach"}},
-		{name: "stop help", args: []string{"daemon", "stop", "-h"}, wantOut: []string{"  rsbx daemon stop", "Flags:"}},
-		{name: "restart help", args: []string{"daemon", "restart", "--help"}, wantOut: []string{"  rsbx daemon restart", "--policy string"}},
-		{name: "log-level help", args: []string{"daemon", "log-level", "--help"}, wantOut: []string{"  rsbx daemon log-level", "general, proxy or all"}},
-		{name: "status help", args: []string{"daemon", "status", "--help"}, wantOut: []string{"  rsbx daemon status", "status, socket and logs"}},
-		{name: "unknown subcommand", args: []string{"daemon", "bogus"}, wantCode: 2, wantOut: []string{"unknown daemon subcommand", "rsbx daemon --help"}},
+		{name: "no subcommand", args: []string{"daemon"}, wantCode: 2, wantOut: []string{"Usage: bourn daemon COMMAND"}},
+		{name: "root help", args: []string{"daemon", "--help"}, wantOut: []string{"Description:", "  bourn daemon COMMAND", "log-level"}},
+		{name: "start help", args: []string{"daemon", "start", "--help"}, wantOut: []string{"Usage:", "  bourn daemon start", "--detach"}},
+		{name: "stop help", args: []string{"daemon", "stop", "-h"}, wantOut: []string{"  bourn daemon stop", "Flags:"}},
+		{name: "restart help", args: []string{"daemon", "restart", "--help"}, wantOut: []string{"  bourn daemon restart", "--policy string"}},
+		{name: "log-level help", args: []string{"daemon", "log-level", "--help"}, wantOut: []string{"  bourn daemon log-level", "general, proxy or all"}},
+		{name: "status help", args: []string{"daemon", "status", "--help"}, wantOut: []string{"  bourn daemon status", "status, socket and logs"}},
+		{name: "unknown subcommand", args: []string{"daemon", "bogus"}, wantCode: 2, wantOut: []string{"unknown daemon subcommand", "bourn daemon --help"}},
 		{
 			name: "start detached with policy", args: []string{"daemon", "start", "--detach", "--policy", "balanced"},
 			setup: func(s *fakeDaemonSupervisor) {
@@ -123,7 +123,7 @@ func TestDaemonGrammarAndExitCodes(t *testing.T) {
 		{name: "start rejects positional", args: []string{"daemon", "start", "extra"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"unexpected argument"}},
 		{name: "start failure", args: []string{"daemon", "start"}, setup: func(s *fakeDaemonSupervisor) { s.startErr = errors.New("no binary") }, wantCode: 1, wantEvents: "start", wantOut: []string{"start daemon: no binary"}},
 		{name: "stop", args: []string{"daemon", "stop"}, wantEvents: "stop", wantOut: []string{"Stopped daemon"}},
-		{name: "stop rejects positional", args: []string{"daemon", "stop", "extra"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"Usage: rsbx daemon stop"}},
+		{name: "stop rejects positional", args: []string{"daemon", "stop", "extra"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"Usage: bourn daemon stop"}},
 		{name: "stop failure", args: []string{"daemon", "stop"}, setup: func(s *fakeDaemonSupervisor) { s.stopErr = errors.New("identity mismatch") }, wantCode: 1, wantEvents: "stop", wantOut: []string{"stop daemon: identity mismatch"}},
 		{
 			name: "restart", args: []string{"daemon", "restart", "--detach"},
@@ -142,17 +142,17 @@ func TestDaemonGrammarAndExitCodes(t *testing.T) {
 		{name: "shorthand sets all", args: []string{"daemon", "log-level", "debug"}, wantEvents: "set", wantTarget: "all", wantLevel: "debug", wantOut: []string{"Set all log levels to debug"}},
 		{name: "set general", args: []string{"daemon", "log-level", "set", "general", "warn"}, wantEvents: "set", wantTarget: "general", wantLevel: "warn", wantOut: []string{"Set general log level to warn"}},
 		{name: "set proxy", args: []string{"daemon", "log-level", "set", "proxy", "error"}, wantEvents: "set", wantTarget: "proxy", wantLevel: "error", wantOut: []string{"Set proxy log level to error"}},
-		{name: "set missing arguments", args: []string{"daemon", "log-level", "set"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"requires 2 arguments", "rsbx daemon log-level --help"}},
+		{name: "set missing arguments", args: []string{"daemon", "log-level", "set"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"requires 2 arguments", "bourn daemon log-level --help"}},
 		{name: "set invalid level", args: []string{"daemon", "log-level", "set", "general", "loud"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"invalid log level"}},
 		{name: "set invalid target", args: []string{"daemon", "log-level", "set", "network", "debug"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"invalid log category"}},
-		{name: "shorthand rejects extra argument", args: []string{"daemon", "log-level", "debug", "extra"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"Usage: rsbx daemon log-level"}},
+		{name: "shorthand rejects extra argument", args: []string{"daemon", "log-level", "debug", "extra"}, wantCode: 2, wantNoEvent: true, wantOut: []string{"Usage: bourn daemon log-level"}},
 		{name: "set failure", args: []string{"daemon", "log-level", "set", "general", "debug"}, setup: func(s *fakeDaemonSupervisor) { s.setErr = errors.New("foreign installation") }, wantCode: 1, wantEvents: "set", wantOut: []string{"set daemon log level: foreign installation"}},
 		{
 			name: "status stopped", args: []string{"daemon", "status"},
 			setup:   func(s *fakeDaemonSupervisor) { s.inspection = daemonctl.Inspection{State: daemonctl.StateStopped} },
 			wantOut: []string{"Status:  stopped", "Logs:    /state/daemon.log"},
 		},
-		{name: "status rejects positional", args: []string{"daemon", "status", "extra"}, wantCode: 2, wantOut: []string{"Usage: rsbx daemon status"}},
+		{name: "status rejects positional", args: []string{"daemon", "status", "extra"}, wantCode: 2, wantOut: []string{"Usage: bourn daemon status"}},
 		{name: "status rejects invalid format", args: []string{"daemon", "status", "--format", "xml"}, wantCode: 2, wantOut: []string{"invalid format"}},
 		{name: "status rejects conflicting format", args: []string{"daemon", "status", "--json", "--format", "yaml"}, wantCode: 2, wantOut: []string{"cannot be combined"}},
 	}
@@ -233,7 +233,7 @@ func TestDaemonStatusJSONUsesSbxFieldNames(t *testing.T) {
 }
 
 func TestDaemonStopNeverReportsSuccessWhenIdentityIsUnproven(t *testing.T) {
-	supervisor := &fakeDaemonSupervisor{stopErr: errors.New("daemon state is ambiguous: daemon at /state/sandboxesd.sock was started outside 'rsbx daemon start' and its identity cannot be verified")}
+	supervisor := &fakeDaemonSupervisor{stopErr: errors.New("daemon state is ambiguous: daemon at /state/sandboxesd.sock was started outside 'bourn daemon start' and its identity cannot be verified")}
 	runner, out := daemonRunner(supervisor)
 	if code := runner.Run(context.Background(), []string{"daemon", "stop"}); code != 1 {
 		t.Fatalf("exit=%d want=1 output=%q", code, out.String())
@@ -241,7 +241,7 @@ func TestDaemonStopNeverReportsSuccessWhenIdentityIsUnproven(t *testing.T) {
 	if strings.Contains(out.String(), "Stopped daemon") {
 		t.Fatalf("refused stop reported success: %q", out.String())
 	}
-	for _, want := range []string{"stop daemon:", "started outside 'rsbx daemon start'", "cannot be verified"} {
+	for _, want := range []string{"stop daemon:", "started outside 'bourn daemon start'", "cannot be verified"} {
 		if !strings.Contains(out.String(), want) {
 			t.Fatalf("output lacks %q: %q", want, out.String())
 		}

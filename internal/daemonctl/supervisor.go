@@ -341,7 +341,7 @@ func (s *Supervisor) stopEndpointError(cause, liveErr error) error {
 	if errors.Is(cause, ErrInvalidRecord) {
 		return fmt.Errorf("refusing to stop daemon: %w", cause)
 	}
-	return fmt.Errorf("%w: daemon at %s was started outside 'rsbx daemon start' and its identity cannot be verified; inspect the process that owns the socket, stop it manually with SIGTERM, and verify the endpoint before removing it: %w", ErrAmbiguousState, s.Scope.Socket, liveErr)
+	return fmt.Errorf("%w: daemon at %s was started outside 'bourn daemon start' and its identity cannot be verified; inspect the process that owns the socket, stop it manually with SIGTERM, and verify the endpoint before removing it: %w", ErrAmbiguousState, s.Scope.Socket, liveErr)
 }
 
 func (s *Supervisor) signalAndWait(ctx context.Context, record Record, proc process) error {

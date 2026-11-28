@@ -18,7 +18,7 @@ import (
 	sdk "github.com/gyrel/sandboxes-go-sdk"
 )
 
-const cpUsage = `usage: rsbx cp SRC... DST
+const cpUsage = `usage: bourn cp SRC... DST
 
 Copy files or directories between the host and a sandbox. Exactly one side
 must be SANDBOX:PATH with an absolute guest path; host-to-sandbox copies may list

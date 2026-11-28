@@ -67,17 +67,17 @@ func TestKitValidateGrammarAndOutcomes(t *testing.T) {
 		stdout string
 		stderr string
 	}{
-		{name: "no reference", args: []string{"validate"}, code: 2, stderr: "usage: rsbx kit validate"},
-		{name: "two references", args: []string{"validate", good, argkit}, code: 2, stderr: "usage: rsbx kit validate"},
+		{name: "no reference", args: []string{"validate"}, code: 2, stderr: "usage: bourn kit validate"},
+		{name: "two references", args: []string{"validate", good, argkit}, code: 2, stderr: "usage: bourn kit validate"},
 		{name: "invalid format", args: []string{"validate", good, "--format", "xml", "--offline"}, code: 2, stderr: `invalid format "xml"`},
 		{name: "json with explicit format", args: []string{"validate", good, "--json", "--format", "yaml", "--offline"}, code: 2, stderr: "--json cannot be combined with an explicit --format"},
-		{name: "unknown flag", args: []string{"validate", good, "--bogus"}, code: 1, stderr: "error: unknown flag: --bogus\n  try: rsbx kit validate --help"},
+		{name: "unknown flag", args: []string{"validate", good, "--bogus"}, code: 1, stderr: "error: unknown flag: --bogus\n  try: bourn kit validate --help"},
 		{name: "malformed kit-arg", args: []string{"validate", good, "--kit-arg", "region", "--offline"}, code: 1, stderr: "kit argument must use name=value"},
 		{name: "missing args file", args: []string{"validate", good, "--kit-args-file", "/nonexistent/args.txt", "--offline"}, code: 1, stderr: "read kit arguments file"},
 		{name: "git https reference", args: []string{"validate", "https://example.com/org/kit.git", "--offline"}, code: 1, stderr: "error: kit validate git references are not implemented yet\n"},
 		{name: "git scp reference without offline", args: []string{"validate", "git@example.com:org/kit.git"}, code: 1, stderr: "error: kit validate git references are not implemented yet\n"},
 		{name: "policy check fails closed", args: []string{"validate", good}, code: 1, stderr: "error: policy could not be checked: "},
-		{name: "policy hint", args: []string{"validate", good}, code: 1, stderr: "\n  try: rsbx kit validate --offline "},
+		{name: "policy hint", args: []string{"validate", good}, code: 1, stderr: "\n  try: bourn kit validate --offline "},
 		{name: "offline table", args: []string{"validate", good, "--offline"}, code: 0, stdout: "Validated kit good-kit (offline: daemon kit policy not checked)\n"},
 		{name: "flag before reference", args: []string{"validate", "--offline", good}, code: 0, stdout: "Validated kit good-kit"},
 		{name: "offline json", args: []string{"validate", good, "--offline", "--json"}, code: 0, stdout: `"policyChecked": false`},
@@ -156,8 +156,8 @@ func TestKitPackGrammarAndOutcomes(t *testing.T) {
 		stdout string
 		stderr string
 	}{
-		{name: "no directory", args: []string{"pack"}, code: 2, stderr: "usage: rsbx kit pack"},
-		{name: "two directories", args: []string{"pack", good, argkit}, code: 2, stderr: "usage: rsbx kit pack"},
+		{name: "no directory", args: []string{"pack"}, code: 2, stderr: "usage: bourn kit pack"},
+		{name: "two directories", args: []string{"pack", good, argkit}, code: 2, stderr: "usage: bourn kit pack"},
 		{name: "output without zip suffix", args: []string{"pack", good, "-o", filepath.Join(dir, "out.tar")}, code: 2, stderr: "kit pack output must end in .zip"},
 		{name: "unknown flag", args: []string{"pack", good, "--force"}, code: 1, stderr: "error: unknown flag: --force"},
 		{name: "required argument blocks pack", args: []string{"pack", argkit, "-o", filepath.Join(dir, "argkit.zip")}, code: 1, stderr: `required kit argument "region" is not set`},

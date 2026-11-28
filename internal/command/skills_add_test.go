@@ -241,7 +241,7 @@ func TestSkillsAddHelpAndAliases(t *testing.T) {
 	setSkillsTestHome(t)
 	for _, args := range [][]string{{"add", "--help"}, {"a", "--help"}} {
 		code, output := runSkillsTest(t, args...)
-		if code != 0 || !strings.Contains(output, "rsbx skills add REPOSITORY [flags]") || !strings.Contains(output, "--skill") || !strings.Contains(output, "EXPERIMENTAL") {
+		if code != 0 || !strings.Contains(output, "bourn skills add REPOSITORY [flags]") || !strings.Contains(output, "--skill") || !strings.Contains(output, "EXPERIMENTAL") {
 			t.Fatalf("%v exit=%d output=%q", args, code, output)
 		}
 	}

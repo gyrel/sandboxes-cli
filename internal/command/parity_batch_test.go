@@ -25,7 +25,7 @@ func TestLsUnknownFlagUsesSharedErrorContract(t *testing.T) {
 		t.Fatalf("exit=%d", code)
 	}
 	if !strings.Contains(stderr.String(), "error: unknown flag: --bogus") ||
-		!strings.Contains(stderr.String(), "  try: rsbx ls --help") {
+		!strings.Contains(stderr.String(), "  try: bourn ls --help") {
 		t.Fatalf("stderr=%q", stderr.String())
 	}
 }
@@ -45,7 +45,7 @@ func TestRmUnknownFlagUsesSharedErrorContract(t *testing.T) {
 		t.Fatal("rm dialed the daemon for an unknown flag")
 	}
 	if !strings.Contains(stderr.String(), "error: unknown flag: --bogus") ||
-		!strings.Contains(stderr.String(), "  try: rsbx rm --help") {
+		!strings.Contains(stderr.String(), "  try: bourn rm --help") {
 		t.Fatalf("stderr=%q", stderr.String())
 	}
 	if strings.Contains(stderr.String(), "flag provided but not defined") {
@@ -261,7 +261,7 @@ func TestVersionCommandText(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"version"}); code != 0 {
 		t.Fatalf("exit=%d", code)
 	}
-	if !strings.Contains(out.String(), "rsbx version v"+version.Version) {
+	if !strings.Contains(out.String(), "bourn version v"+version.Version) {
 		t.Fatalf("output=%q", out.String())
 	}
 }

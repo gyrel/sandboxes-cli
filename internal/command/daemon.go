@@ -22,7 +22,7 @@ const (
 	logCategoryAll        = "all"
 )
 
-const daemonUsage = `Usage: rsbx daemon COMMAND
+const daemonUsage = `Usage: bourn daemon COMMAND
 
 Manage the local sandboxesd daemon.
 
@@ -44,20 +44,20 @@ Log levels: debug, info, warn, error
 Targets:    general, proxy, all
 
 Examples:
-  rsbx daemon start --detach
-  rsbx daemon status --json
-  rsbx daemon log-level
-  rsbx daemon log-level set general debug
-  rsbx daemon log-level debug
+  bourn daemon start --detach
+  bourn daemon status --json
+  bourn daemon log-level
+  bourn daemon log-level set general debug
+  bourn daemon log-level debug
 
 Flags:
   -h, --help   Show this help
 `
 
-const daemonStopUsage = `Usage: rsbx daemon stop [flags]
+const daemonStopUsage = `Usage: bourn daemon stop [flags]
 
 Stop the local daemon. A stopped daemon is not an error. A daemon started
-outside 'rsbx daemon start' is stopped only after its identity is proven from
+outside 'bourn daemon start' is stopped only after its identity is proven from
 the control record or the live socket peer. If identity cannot be proven, stop
 refuses and explains how to stop the daemon manually. Stale endpoints must be
 verified before manual removal.
@@ -66,24 +66,24 @@ Flags:
   -h, --help   Show this help
 `
 
-const daemonLogLevelUsage = `Usage: rsbx daemon log-level [LEVEL]
-       rsbx daemon log-level set TARGET LEVEL
+const daemonLogLevelUsage = `Usage: bourn daemon log-level [LEVEL]
+       bourn daemon log-level set TARGET LEVEL
 
 Show the general and proxy log levels, or persist a new level. TARGET is
 general, proxy or all. LEVEL is debug, info, warn or error. A single LEVEL
 sets every category.
 
 Examples:
-  rsbx daemon log-level
-  rsbx daemon log-level set general debug
-  rsbx daemon log-level set all info
-  rsbx daemon log-level warn
+  bourn daemon log-level
+  bourn daemon log-level set general debug
+  bourn daemon log-level set all info
+  bourn daemon log-level warn
 
 Flags:
   -h, --help   Show this help
 `
 
-const daemonStatusUsage = `Usage: rsbx daemon status [flags]
+const daemonStatusUsage = `Usage: bourn daemon status [flags]
 
 Show daemon status from the live endpoint. JSON uses the sbx field names
 status, socket and logs, plus pid, version, api_version, sandboxes, running,
@@ -129,7 +129,7 @@ func (r *Runner) daemon(args []string) int {
 	case daemonStatusCommand:
 		return r.daemonStatus(args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "error: unknown daemon subcommand %q\n  try: rsbx daemon --help\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "error: unknown daemon subcommand %q\n  try: bourn daemon --help\n", args[0])
 		return 2
 	}
 }
@@ -282,19 +282,19 @@ func (r *Runner) showDaemonLogLevels() int {
 
 func (r *Runner) setDaemonLogLevel(args []string) int {
 	if len(args) != 2 {
-		_, _ = fmt.Fprintln(r.Err, "error: 'rsbx daemon log-level set' requires 2 arguments")
-		_, _ = fmt.Fprintln(r.Err, "  try: rsbx daemon log-level --help")
+		_, _ = fmt.Fprintln(r.Err, "error: 'bourn daemon log-level set' requires 2 arguments")
+		_, _ = fmt.Fprintln(r.Err, "  try: bourn daemon log-level --help")
 		return 2
 	}
 	target, level := args[0], args[1]
 	if err := daemonctl.ValidateCategory(target); err != nil {
 		r.error(err)
-		_, _ = fmt.Fprintln(r.Err, "  try: rsbx daemon log-level --help")
+		_, _ = fmt.Fprintln(r.Err, "  try: bourn daemon log-level --help")
 		return 2
 	}
 	if err := daemonctl.ValidateLevel(level); err != nil {
 		r.error(err)
-		_, _ = fmt.Fprintln(r.Err, "  try: rsbx daemon log-level --help")
+		_, _ = fmt.Fprintln(r.Err, "  try: bourn daemon log-level --help")
 		return 2
 	}
 	supervisor, err := r.supervisor()

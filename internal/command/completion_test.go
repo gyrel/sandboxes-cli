@@ -19,25 +19,25 @@ func TestCompletionCommandScripts(t *testing.T) {
 			name:     "bash",
 			shell:    "bash",
 			wantCode: 0,
-			wants:    []string{"rsbx", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force", "--socket"},
+			wants:    []string{"bourn", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force", "--socket"},
 		},
 		{
 			name:     "zsh",
 			shell:    "zsh",
 			wantCode: 0,
-			wants:    []string{"rsbx", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force", "--socket"},
+			wants:    []string{"bourn", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force", "--socket"},
 		},
 		{
 			name:     "fish",
 			shell:    "fish",
 			wantCode: 0,
-			wants:    []string{"rsbx", "create", "setup", "completion", "-l token", "-s t", "-l all", "-s f", "-l force", "-l socket"},
+			wants:    []string{"bourn", "create", "setup", "completion", "-l token", "-s t", "-l all", "-s f", "-l force", "-l socket"},
 		},
 		{
 			name:     "powershell",
 			shell:    "powershell",
 			wantCode: 0,
-			wants:    []string{"rsbx", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force"},
+			wants:    []string{"bourn", "create", "setup", "completion", "--token", "-t", "--all", "-f", "--force"},
 		},
 	}
 	for _, test := range tests {

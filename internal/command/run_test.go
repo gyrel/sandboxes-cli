@@ -320,7 +320,7 @@ func TestRunCloneUnreachableEndpointLeavesGitConfigUntouched(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"run", "--clone", "--name", "dev", "shell", workspace}); code == 0 {
 		t.Fatalf("unreachable clone endpoint unexpectedly succeeded, stdout=%q stderr=%q", out.String(), stderr.String())
 	}
-	want := "the clone endpoint for sandbox dev is not reachable; run 'rsbx stop dev' and 'rsbx run --name dev' to republish it"
+	want := "the clone endpoint for sandbox dev is not reachable; run 'bourn stop dev' and 'bourn run --name dev' to republish it"
 	if !strings.Contains(stderr.String(), want) {
 		t.Fatalf("stderr = %q, want %q", stderr.String(), want)
 	}
@@ -629,13 +629,13 @@ func TestRunHelpExitsZero(t *testing.T) {
 		t.Fatalf("exit=%d", code)
 	}
 	help := out.String()
-	if !strings.Contains(help, "  rsbx run") || !strings.Contains(help, "shell") {
+	if !strings.Contains(help, "  bourn run") || !strings.Contains(help, "shell") {
 		t.Fatalf("unexpected help: %q", out.String())
 	}
 	for _, expected := range []string{
 		"[PATH...]", "--kit string", "--deny-write stringArray", "--docker", "HOST_IP:]HOST_PORT", "tcp6|udp6",
 		"cloud sandboxes and remote/OCI kits are not supported", "it reuses automatically",
-		"Agent arguments after -- are", "rsbx run --new --name clean-shell --detach shell",
+		"Agent arguments after -- are", "bourn run --new --name clean-shell --detach shell",
 	} {
 		if !strings.Contains(help, expected) {
 			t.Errorf("run help omitted %q: %q", expected, help)
@@ -722,7 +722,7 @@ func TestRunUnknownFlagUsesSharedErrorContract(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"run", "--bogus", "shell", "."}); code != 1 {
 		t.Fatalf("exit=%d", code)
 	}
-	if !strings.Contains(stderr.String(), "error: unknown flag: --bogus") || !strings.Contains(stderr.String(), "  try: rsbx run --help") {
+	if !strings.Contains(stderr.String(), "error: unknown flag: --bogus") || !strings.Contains(stderr.String(), "  try: bourn run --help") {
 		t.Fatalf("stderr=%q", stderr.String())
 	}
 }

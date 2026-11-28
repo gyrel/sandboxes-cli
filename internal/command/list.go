@@ -54,7 +54,7 @@ func (r *Runner) list(ctx context.Context, args []string) int {
 		return r.flagParseFailure("ls", parseErr.err)
 	}
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx ls: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn ls: %v\n", err)
 		return 2
 	}
 	client, err := r.client()
@@ -106,7 +106,7 @@ func (r *Runner) parseListOptions(args []string) (listOptions, bool, error) {
 		return listOptions{}, false, errors.New("--limit must be between 1 and 1000")
 	}
 	if fs.NArg() != 0 {
-		return listOptions{}, false, errors.New("usage: rsbx ls [--format table|json|yaml] [--json] [-q] [--limit N]")
+		return listOptions{}, false, errors.New("usage: bourn ls [--format table|json|yaml] [--json] [-q] [--limit N]")
 	}
 	selected := *format
 	if *jsonOutput {

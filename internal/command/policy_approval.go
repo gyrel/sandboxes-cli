@@ -65,7 +65,7 @@ func (r *Runner) policyApproval(ctx context.Context, args []string) int {
 		if hasFlag(args, helpFlag) || hasFlag(args, helpShort) {
 			return r.showCommandHelp(policyApprovalHelp())
 		}
-		_, _ = fmt.Fprintf(r.Err, "rsbx policy approval: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn policy approval: unknown subcommand %q\n", args[0])
 		return 2
 	}
 }
@@ -88,7 +88,7 @@ func (r *Runner) policyApprovalList(ctx context.Context, args []string) int {
 		return r.flagParseFailure("policy approval ls", err)
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy approval ls [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy approval ls [flags]")
 		return 2
 	}
 	selected, err := resolveOperationFormat(*format, *jsonOutput)
@@ -178,7 +178,7 @@ func (r *Runner) policyApprovalInspect(ctx context.Context, args []string) int {
 		return r.flagParseFailure("policy approval inspect", err)
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy approval inspect APPROVAL-ID [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy approval inspect APPROVAL-ID [flags]")
 		return 2
 	}
 	client, err := r.client()
@@ -242,16 +242,16 @@ func (r *Runner) policyApprovalRespond(ctx context.Context, args []string) int {
 		return r.flagParseFailure("policy approval respond", err)
 	}
 	if fs.NArg() != 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx policy approval respond APPROVAL-ID --option OPTION-ID [flags]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn policy approval respond APPROVAL-ID --option OPTION-ID [flags]")
 		return 2
 	}
 	if *option == "" {
-		_, _ = fmt.Fprintln(r.Err, "error: --option is required\n  try: rsbx policy approval respond --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --option is required\n  try: bourn policy approval respond --help")
 		return 2
 	}
 	decision, persist, err := mapApprovalOption(*option)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "error: %v\n  try: rsbx policy approval respond --help\n", err)
+		_, _ = fmt.Fprintf(r.Err, "error: %v\n  try: bourn policy approval respond --help\n", err)
 		return 2
 	}
 	client, err := r.client()

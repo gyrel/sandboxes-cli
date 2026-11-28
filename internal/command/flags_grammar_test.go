@@ -54,13 +54,13 @@ func TestRemoveAcceptsInterspersedFlags(t *testing.T) {
 			name:       "unknown flag before arguments still errors",
 			args:       []string{"rm", "--bogus", "one"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx rm --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn rm --help"},
 		},
 		{
 			name:       "unknown flag after arguments still errors",
 			args:       []string{"rm", "one", "--bogus"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx rm --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn rm --help"},
 		},
 	}
 	for _, tt := range tests {
@@ -134,13 +134,13 @@ func TestStopAcceptsInterspersedFlags(t *testing.T) {
 			name:       "unknown flag before arguments still errors",
 			args:       []string{command, "--bogus", "one"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx " + command + " --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn " + command + " --help"},
 		},
 		{
 			name:       "unknown flag after arguments still errors",
 			args:       []string{command, "one", "--bogus"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx " + command + " --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn " + command + " --help"},
 		},
 	}
 	for _, tt := range tests {
@@ -175,31 +175,31 @@ func TestListAcceptsInterspersedFlags(t *testing.T) {
 			name:       "positional rejected with trailing flag",
 			args:       []string{"ls", "stray", "--json"},
 			wantCode:   2,
-			wantOutput: []string{"usage: rsbx ls"},
+			wantOutput: []string{"usage: bourn ls"},
 		},
 		{
 			name:       "positional rejected with middle flag",
 			args:       []string{"ls", "stray", "--json", "other"},
 			wantCode:   2,
-			wantOutput: []string{"usage: rsbx ls"},
+			wantOutput: []string{"usage: bourn ls"},
 		},
 		{
 			name:       "terminator keeps flag-like positional",
 			args:       []string{"ls", "--", "--json"},
 			wantCode:   2,
-			wantOutput: []string{"usage: rsbx ls"},
+			wantOutput: []string{"usage: bourn ls"},
 		},
 		{
 			name:       "unknown flag before arguments still errors",
 			args:       []string{"ls", "--bogus"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx ls --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn ls --help"},
 		},
 		{
 			name:       "unknown flag after positional still errors",
 			args:       []string{"ls", "stray", "--bogus"},
 			wantCode:   1,
-			wantOutput: []string{"error: unknown flag: --bogus", "try: rsbx ls --help"},
+			wantOutput: []string{"error: unknown flag: --bogus", "try: bourn ls --help"},
 		},
 	}
 	for _, tt := range tests {
@@ -222,17 +222,17 @@ func TestHelpTextShowsBothFlagPositions(t *testing.T) {
 		{
 			name: "rm",
 			args: []string{"rm", "--help"},
-			want: []string{"rsbx rm --force api", "rsbx rm api --force"},
+			want: []string{"bourn rm --force api", "bourn rm api --force"},
 		},
 		{
 			name: "stop",
 			args: []string{"stop", "--help"},
-			want: []string{"rsbx stop --format json api", "rsbx stop api --format json"},
+			want: []string{"bourn stop --format json api", "bourn stop api --format json"},
 		},
 		{
 			name: "ls",
 			args: []string{"ls", "--help"},
-			want: []string{"rsbx ls --json", "rsbx ls --limit 10 --format yaml"},
+			want: []string{"bourn ls --json", "bourn ls --limit 10 --format yaml"},
 		},
 	}
 	for _, tt := range tests {

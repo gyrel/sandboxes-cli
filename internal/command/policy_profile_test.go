@@ -59,7 +59,7 @@ func TestPolicyProfileLsFailsClosed(t *testing.T) {
 				t.Fatalf("fail-closed listing wrote stdout=%q", out.String())
 			}
 			if !strings.Contains(errOut.String(), "governance policy profiles are not available") ||
-				!strings.Contains(errOut.String(), "try: rsbx policy profile ls --help") {
+				!strings.Contains(errOut.String(), "try: bourn policy profile ls --help") {
 				t.Fatalf("stderr=%q", errOut.String())
 			}
 		})
@@ -96,8 +96,8 @@ func TestPolicyProfileHelp(t *testing.T) {
 		args []string
 		want []string
 	}{
-		{args: []string{"profile", "--help"}, want: []string{"rsbx policy profile [ls]", "fails closed"}},
-		{args: []string{"profile", "ls", "--help"}, want: []string{"rsbx policy profile ls [flags]", "Aliases", "--format", "--json", "-q, --quiet", "fails closed"}},
+		{args: []string{"profile", "--help"}, want: []string{"bourn policy profile [ls]", "fails closed"}},
+		{args: []string{"profile", "ls", "--help"}, want: []string{"bourn policy profile ls [flags]", "Aliases", "--format", "--json", "-q, --quiet", "fails closed"}},
 	}
 	for _, tc := range cases {
 		var out bytes.Buffer

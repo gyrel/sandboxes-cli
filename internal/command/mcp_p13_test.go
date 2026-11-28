@@ -71,7 +71,7 @@ func TestMCPP13LoadUnloadGrammarAndResults(t *testing.T) {
 	t.Run("load requires sandbox", func(t *testing.T) {
 		mgmt := &fakeMCPServerManagement{}
 		code, _, stderr := runMCPP13(t, mgmt, "load", "notion")
-		if code != 2 || !strings.Contains(stderr, "usage: rsbx mcp load") {
+		if code != 2 || !strings.Contains(stderr, "usage: bourn mcp load") {
 			t.Fatalf("code=%d stderr=%q", code, stderr)
 		}
 	})
@@ -100,7 +100,7 @@ func TestMCPP13LoadUnloadGrammarAndResults(t *testing.T) {
 		if len(mgmt.unloaded) != 1 || mgmt.unloaded[0] != "notion@dev" {
 			t.Fatalf("unloaded = %v", mgmt.unloaded)
 		}
-		if code, _, stderr := runMCPP13(t, mgmt, "unload", "notion"); code != 2 || !strings.Contains(stderr, "usage: rsbx mcp unload") {
+		if code, _, stderr := runMCPP13(t, mgmt, "unload", "notion"); code != 2 || !strings.Contains(stderr, "usage: bourn mcp unload") {
 			t.Fatalf("missing sandbox: code=%d stderr=%q", code, stderr)
 		}
 	})
@@ -145,7 +145,7 @@ func TestMCPP13AuthStatusAndRm(t *testing.T) {
 	if !mgmt.statusAll {
 		t.Fatal("--all not forwarded")
 	}
-	if code, _, stderr := runMCPP13(t, mgmt, "auth", "status", "notion", "--all"); code != 2 || !strings.Contains(stderr, "usage: rsbx mcp auth status") {
+	if code, _, stderr := runMCPP13(t, mgmt, "auth", "status", "notion", "--all"); code != 2 || !strings.Contains(stderr, "usage: bourn mcp auth status") {
 		t.Fatalf("all+name must be refused: code=%d stderr=%q", code, stderr)
 	}
 	mgmt.removed = true

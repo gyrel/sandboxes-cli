@@ -25,23 +25,26 @@ curl -fsSL https://raw.githubusercontent.com/gyrel/sandboxes-cli/main/scripts/in
 The installer downloads the release asset for the current OS/architecture,
 verifies it against `SHA256SUMS` and its SLSA build provenance (when `gh` is
 available), ad-hoc signs it on macOS, removes the quarantine attribute so
-Gatekeeper does not prompt, and installs to `~/.local/bin` (override with
-`RSBX_INSTALL_DIR`). Pin a version with `--version vX.Y.Z`; `--file PATH`
+Gatekeeper does not prompt, and installs `bourn` with a transitional `rsbx`
+alias to `~/.local/bin` (override with `RSBX_INSTALL_DIR`). Pin a version with
+`--version vX.Y.Z`; `--file PATH`
 installs a local asset for offline/air-gapped use. Verification can only be
 disabled explicitly with `RSBX_NO_VERIFY=1` only when installing a local
 `--file` for offline testing; it cannot disable checks for downloaded releases.
 
-## Migrating from `qsbx`
+## Migrating from `qsbx` and `rsbx`
 
-The executable is now named `rsbx`. Update scripts, aliases, CI jobs, and
-package-manager references from `qsbx` to `rsbx`, then regenerate shell
-completions with `rsbx completion <shell>`. The daemon socket and sandbox data
-are unchanged. No `qsbx` compatibility binary or Docker-owned `sbx` alias is
-installed.
+The canonical executable is now named `bourn`. Update scripts, aliases, CI
+jobs, and package-manager references to `bourn`, then regenerate shell
+completions with `bourn completion <shell>`. The `rsbx` name remains a
+transitional alias: invoking the binary under that name keeps working and
+prints one deprecation notice per invocation. The daemon socket and sandbox
+data are unchanged. No `qsbx` compatibility binary or Docker-owned `sbx` alias
+is installed.
 
 ## Environment files
 
-`rsbx env plan [PATH...]` renders a read-only, redacted preview. `rsbx env
+`bourn env plan [PATH...]` renders a read-only, redacted preview. `bourn env
 create [PATH...]` applies the currently supported local subset and creates a
 sandbox without attaching. The subset includes agent, name, workspace mounts,
 ports, environment variables, and CPU/memory options. The command asks for
@@ -49,16 +52,16 @@ approval on a terminal; non-interactive use must pass `--force`, which approves
 only that invocation. Environment values are sent to the local daemon but are
 never printed by the CLI.
 
-`rsbx env run [PATH...] [-- ARG...]` creates a missing sandbox or attaches the
+`bourn env run [PATH...] [-- ARG...]` creates a missing sandbox or attaches the
 configured agent to an existing matching sandbox without re-provisioning it.
 `--detach` starts the sandbox without attaching. `--force` approves the plan
-for that invocation. `rsbx env exec [flags] [PATH...] [-- COMMAND [ARG...]]`
+for that invocation. `bourn env exec [flags] [PATH...] [-- COMMAND [ARG...]]`
 runs a command in a matching existing environment sandbox and starts it if
-stopped. Supported execution flags match `rsbx exec`; without `--`, the config
+stopped. Supported execution flags match `bourn exec`; without `--`, the config
 comes from the current directory and positional arguments form the command.
 Create a missing sandbox first.
 
-`rsbx env rm [PATH...]` removes only a sandbox whose name, agent, and workspace
+`bourn env rm [PATH...]` removes only a sandbox whose name, agent, and workspace
 match the environment file. It prompts on a terminal; `--force` skips the
 prompt and allows deletion while the sandbox is in use. It leaves global
 credential bindings untouched. Kits, credentials, host commands, and MCP
@@ -79,24 +82,24 @@ Docker `sbx`; only implemented events are emitted.
 
 ## Daemon lifecycle
 
-`rsbx daemon` mirrors the local `sbx daemon` grammar:
+`bourn daemon` mirrors the local `sbx daemon` grammar:
 
 ```sh
-rsbx daemon start --detach
-rsbx daemon status
-rsbx daemon status --json
-rsbx daemon log-level
-rsbx daemon log-level set general debug
-rsbx daemon log-level set all info
-rsbx daemon log-level warn       # shorthand for all categories
-rsbx daemon restart --detach
-rsbx daemon stop
+bourn daemon start --detach
+bourn daemon status
+bourn daemon status --json
+bourn daemon log-level
+bourn daemon log-level set general debug
+bourn daemon log-level set all info
+bourn daemon log-level warn       # shorthand for all categories
+bourn daemon restart --detach
+bourn daemon stop
 ```
 
 `start` and `restart` accept `--detach`/`-d` and `--policy
 allow-all|balanced|deny-all`. The daemon state directory and log path are
 derived from `--socket`. Set `SANDBOXES_DAEMON_BINARY` when `sandboxesd` is not
-on `PATH` or beside `rsbx`. A foreground start runs until the daemon exits;
+on `PATH` or beside `bourn`. A foreground start runs until the daemon exits;
 `--detach` writes output to `<state>/daemon.log`.
 
 `status --json` uses the sbx field names `status`, `socket` and `logs`, and adds
@@ -123,65 +126,65 @@ a running daemon without a restart.
 ## Commands
 
 ```sh
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" run shell .
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" run shell . /path/to/docs:ro
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" run --detach --name dev --cpus 2 --memory 2g --publish 8080:3000 shell .
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" run --name dev -- -c 'printf reattach'
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" run --rm --name dev -- -c 'exit 0'
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" exec -it dev /bin/sh
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" exec -e FOO=bar --env-file .env -u 1000:1001 dev env
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" cp ./file.txt dev:/tmp/file.txt
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" cp dev:/tmp/result.txt ./result.txt
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" create --name dev shell . /docs:ro --publish 8080:3000
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" create shell .   # auto-generated name
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" ports dev
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" ls
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" ls --format json
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" ls -q
-rsbx tui
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" stop one two
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" rm [--force] one two
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" rm --all --force
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" prune --dry-run
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" prune --dry-run --filter until=168h
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" prune --force
-rsbx --socket "$HOME/.sandboxes/sandboxesd.sock" diagnose
-rsbx daemon start --detach
-rsbx daemon status --json
-rsbx daemon log-level set general debug
-rsbx daemon restart --detach
-rsbx daemon stop
-rsbx setup                         # experimental read-only host check
-rsbx setup --format json
-rsbx completion bash > /tmp/rsbx-completion.bash
-source /tmp/rsbx-completion.bash
-rsbx secret set --registry ghcr.io --username <registry-user>
-rsbx secret set openai --sandbox dev          # hidden prompt; value stays in host keychain
-rsbx secret set openai --oauth                # OpenAI account OAuth on the host
-rsbx secret import --all
-rsbx secret ls
-rsbx secret rm openai --sandbox dev
-rsbx secret rm openai --oauth
-rsbx settings ls
-rsbx settings set dns.upstream 1.1.1.1:53
-rsbx settings set policy.profile balanced
-rsbx attach dev
-rsbx kit inspect examples/kits/codex-go.yaml
-rsbx run --kit examples/kits/codex-go.yaml
-rsbx skills list
-rsbx skills import --dry-run
-rsbx skills import
-rsbx skills import ./my-skill
-rsbx skills add anthropics/skills --skill frontend-design
-rsbx skills update
-rsbx skills remove my-skill
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" run shell .
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" run shell . /path/to/docs:ro
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" run --detach --name dev --cpus 2 --memory 2g --publish 8080:3000 shell .
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" run --name dev -- -c 'printf reattach'
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" run --rm --name dev -- -c 'exit 0'
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" exec -it dev /bin/sh
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" exec -e FOO=bar --env-file .env -u 1000:1001 dev env
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" cp ./file.txt dev:/tmp/file.txt
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" cp dev:/tmp/result.txt ./result.txt
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" create --name dev shell . /docs:ro --publish 8080:3000
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" create shell .   # auto-generated name
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" ports dev
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" ls
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" ls --format json
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" ls -q
+bourn tui
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" stop one two
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" rm [--force] one two
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" rm --all --force
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" prune --dry-run
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" prune --dry-run --filter until=168h
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" prune --force
+bourn --socket "$HOME/.sandboxes/sandboxesd.sock" diagnose
+bourn daemon start --detach
+bourn daemon status --json
+bourn daemon log-level set general debug
+bourn daemon restart --detach
+bourn daemon stop
+bourn setup                         # experimental read-only host check
+bourn setup --format json
+bourn completion bash > /tmp/bourn-completion.bash
+source /tmp/bourn-completion.bash
+bourn secret set --registry ghcr.io --username <registry-user>
+bourn secret set openai --sandbox dev          # hidden prompt; value stays in host keychain
+bourn secret set openai --oauth                # OpenAI account OAuth on the host
+bourn secret import --all
+bourn secret ls
+bourn secret rm openai --sandbox dev
+bourn secret rm openai --oauth
+bourn settings ls
+bourn settings set dns.upstream 1.1.1.1:53
+bourn settings set policy.profile balanced
+bourn attach dev
+bourn kit inspect examples/kits/codex-go.yaml
+bourn run --kit examples/kits/codex-go.yaml
+bourn skills list
+bourn skills import --dry-run
+bourn skills import
+bourn skills import ./my-skill
+bourn skills add anthropics/skills --skill frontend-design
+bourn skills update
+bourn skills remove my-skill
 ```
 
-The `rsbx tui` dashboard draws the supplied blue shark logo directly in the
+The `bourn tui` dashboard draws the supplied blue shark logo directly in the
 terminal using block characters, alongside the Gyrel name, brand colors, and
 sandbox status. The README logo image is `docs/assets/gyrel-shark.png`.
-`rsbx completion bash|zsh|fish|powershell` prints a completion script generated
-from the current command tree. `rsbx setup` is experimental and read-only: it
+`bourn completion bash|zsh|fish|powershell` prints a completion script generated
+from the current command tree. `bourn setup` is experimental and read-only: it
 reports the platform, daemon socket reachability, runtime assets, required
 binaries, and Docker CLI availability, and supports `--format table|json|yaml`.
 It never installs software or starts a VM; the presence of files alone is not
@@ -189,9 +192,9 @@ treated as proof that a sandbox can boot. It exits non-zero only when a required
 host component is missing.
 
 
-`rsbx create` mirrors the Docker grammar `create AGENT [PATH...]` with optional
+`bourn create` mirrors the Docker grammar `create AGENT [PATH...]` with optional
 `--name NAME`; AGENT is required, a missing PATH creates a mountless sandbox,
-and PATHs accept the `:ro` suffix. `rsbx run` creates a sandbox (or reuses `--name`), starts it if needed, and
+and PATHs accept the `:ro` suffix. `bourn run` creates a sandbox (or reuses `--name`), starts it if needed, and
 attaches an interactive shell. Without `--name`, the name is
 `<agent>-<workspace-basename>`, using the current directory when PATH is
 omitted; it is reused only when the agent, image, and workspaces match.
@@ -206,11 +209,11 @@ reusing an existing sandbox warns and keeps its resources. `-e/--env` and
 `--env-file` add session env overrides. `--rm` removes the sandbox after the
 session (rejected with `--detach`). `kimi` retains its existing Gyrel extension
 path. The Docker v0.50.1 built-in set is exposed through
-`rsbx agents list`: `claude`, `codex`, `copilot`, `cursor`, `devin`,
+`bourn agents list`: `claude`, `codex`, `copilot`, `cursor`, `devin`,
 `docker-agent`, `droid`, `gemini`, `kiro`, `opencode`, and `shell`. The nine
 entries use Docker's published multi-platform images pinned by manifest digest
 and select the dedicated guest Docker profile. Their status remains preview
-until per-agent authentication and VM lifecycle acceptance passes. `rsbx run`
+until per-agent authentication and VM lifecycle acceptance passes. `bourn run`
 accepts preview agents and preserves Docker's argument rule:
 agent flags after `--` extend the default command, while a bare subcommand or
 prompt replaces it. `dsh` remains a Gyrel preview extension; `cline` is
@@ -220,7 +223,7 @@ workspaces are supported; a
 may be repeated when creating, with `HOST_IP` defaulting to loopback `127.0.0.1`
 or `::1` (IPv6 uses brackets, e.g. `[::1]:8080:80/tcp6`); a specific
 non-loopback `HOST_IP` requires a `network.publish.allowedCIDRs` server-side
-allowlist entry. `rsbx ports SANDBOX`
+allowlist entry. `bourn ports SANDBOX`
 lists the stored bindings; `ports --publish ...` / `--unpublish ...` change them
 live; omitting `HOST_PORT` allocates an ephemeral host port on the selected
 loopback IP.
@@ -240,7 +243,7 @@ agents:
     notes: local custom image
 ```
 
-`rsbx agents ls` lists custom agents alongside built-ins, and `rsbx run hermes`
+`bourn agents ls` lists custom agents alongside built-ins, and `bourn run hermes`
 resolves the configured image and command. Custom images are host-owned input;
 Gyrel does not build or authenticate them.
 
@@ -249,7 +252,7 @@ prefix) add create-time IPv4 egress rules.
 `--policy-profile allow-all|balanced|deny-all|sbx-compat` selects an egress
 preset (balanced: 80/443 + DNS; allow-all and its sbx-compat alias: all IPv4
 network); the global default is `allow-all`, matching the Docker sbx baseline,
-and settings can change it. `rsbx policy ls [SANDBOX]` lists global
+and settings can change it. `bourn policy ls [SANDBOX]` lists global
 and sandbox rules. It filters by `--type network|filesystem`,
 `--source local|org|kit`, `--decision allow|deny`,
 `--created-via default|added|provisioned` and `--protocol tcp|udp`; `--wide`
@@ -261,7 +264,7 @@ when the daemon has an organization bundle loaded, its rules are appended with
 origin `org`. Filtering by HTTP policy (`--type http`), governance
 `--profile`/`--include-inactive`, or `--created-via approval` is rejected
 explicitly instead of being silently ignored.
-`rsbx policy org [--format table|json|yaml]` shows the effective organization
+`bourn policy org [--format table|json|yaml]` shows the effective organization
 policy: organization, bundle schema version and
 revision, payload fingerprint, enforcement state, load/expiry times, and every
 network rule marked `enforced` or `advisory`. A missing bundle prints an empty
@@ -282,7 +285,7 @@ sbx's verdict fields (`action`, `allowed`, `context`, `governance`,
 `resource_type`, `resource_value`, `target`, `type`). `policy refresh` and
 `policy reset` are implemented, and `policy check filesystem` evaluates
 workspace paths. Approval-gated operations are not implemented, and HTTP
-method/path/query conditions are not exposed by the `rsbx` policy surface yet
+method/path/query conditions are not exposed by the `bourn` policy surface yet
 (the gateway policy layer validates them). TCP and UDP are supported with explicit
 or ephemeral host ports; an occupied host port is rejected at create and
 dynamic updates reconcile gvproxy's forwarders without restarting the VM.
@@ -297,7 +300,7 @@ signatures and unsupported runtime features still fail closed. A
 and mounted as the workspace; signatures and MCP allowlists still fail closed. Reusing a `--name` with an
 explicitly different workspace set/mode fails instead of silently ignoring the
 mounts.
-`rsbx exec -i/-t/-it` supports stdin, separate stdout/stderr, terminal size and
+`bourn exec -i/-t/-it` supports stdin, separate stdout/stderr, terminal size and
 resize, and returns the guest exit status. Missing commands exit 127, non-executable
 paths 126, sandbox/runtime errors 125, and signal exits use 128+signal
 (`137` SIGKILL, `143` SIGTERM). Host-to-guest interactive signal forwarding is
@@ -316,8 +319,8 @@ local exec has no detach sequence. Environment values
 can be visible in host process arguments when passed with `-e`; do not put
 secrets in argv (prefer a bounded, permission-restricted env file).
 
-`rsbx attach [--shell] SANDBOX` starts a stopped sandbox and opens its agent
-session. `rsbx settings ls|get|set|unset` manages
+`bourn attach [--shell] SANDBOX` starts a stopped sandbox and opens its agent
+session. `bourn settings ls|get|set|unset` manages
 `~/.config/rheic/settings.toml` (`dns.upstream`, `policy.profile`,
 `defaults.cpus`, `defaults.memory_mib`, `sandbox.disk.dockerVolume`, and
 `mcp.remote.allowedHosts`; the `rheic` directory is retained for data-migration
@@ -327,18 +330,18 @@ safety). `settings ls --format json|yaml` and
 daemon restart is needed. Booleans and integers are emitted as JSON booleans
 and numbers, not strings. The remote MCP setting is a comma-separated exact
 DNS host allowlist (no wildcard or IP-literal entries); an empty value disables
-remote MCP. DNS and daemon-owned consumers need a daemon restart. `rsbx secret` stores service API
+remote MCP. DNS and daemon-owned consumers need a daemon restart. `bourn secret` stores service API
 keys and registry credentials in the host keychain. Service secret values are
 not written to SQLite, logs or argv. `${secret:service}` environment references
 are rejected because guest processes can read environment values. Migrate
 scripts to a supported host proxy route; the proxy keeps the real credential on
 the host and adds it only to requests sent to a fixed provider host.
 
-`rsbx skills` is experimental. It manages a host-side store under
+`bourn skills` is experimental. It manages a host-side store under
 `~/.config/rheic/skills` (or `$XDG_CONFIG_HOME/rheic/skills`; the `rheic`
 directory is retained for data-migration safety) and never writes
-inside a sandbox workspace or Docker state. `rsbx run --skills=readonly` and
-`rsbx create --skills=readonly` expose that store to a new sandbox; the default
+inside a sandbox workspace or Docker state. `bourn run --skills=readonly` and
+`bourn create --skills=readonly` expose that store to a new sandbox; the default
 is `off` until the Linux runtime path is qualified. Read-only mode links each
 store entry into the agent's own skills directory at start, so existing agent
 files stay untouched, edits to existing skills are visible immediately, new
@@ -347,9 +350,9 @@ link from resolving. These live semantics are Linux-only; the macOS fallback
 uses a private snapshot taken at creation, so host changes appear only after the
 sandbox is recreated. The mode applies only when a sandbox is created; reuse
 keeps the stored mode. `readwrite` is rejected until a per-agent mount target
-can be established safely. `rsbx skills import` scans the
+can be established safely. `bourn skills import` scans the
 supported local agent skill directories in priority order; `--dry-run` previews
-their entries without copying them. `rsbx skills import PATH` imports one skill.
+their entries without copying them. `bourn skills import PATH` imports one skill.
 Each skill requires a `SKILL.md` with YAML frontmatter containing `name` and
 `description`; the name must match the skill directory. A top-level skill link
 requires a separate `--allow-link NAME=ABSOLUTE_TARGET` for its exact canonical
@@ -357,28 +360,28 @@ target; `--force` does not grant that approval. Source-directory links, nested
 links, hard links, special files and oversized trees are rejected. Import may
 stop after importing earlier skills if a later skill fails. Identical re-imports are
 no-ops, `--force` replaces only content Gyrel previously imported, and
-unmanaged directories are never overwritten. `rsbx skills list` supports table,
-JSON, YAML and quiet output. `rsbx skills remove NAME` prompts unless `--force`
-and removes only skills recorded in Gyrel's registry. `rsbx skills add
+unmanaged directories are never overwritten. `bourn skills list` supports table,
+JSON, YAML and quiet output. `bourn skills remove NAME` prompts unless `--force`
+and removes only skills recorded in Gyrel's registry. `bourn skills add
 REPOSITORY` clones an https URL, an `owner/repository` GitHub shorthand or a
 local directory into a private temporary directory and imports its skills under
 the same rules as import. URLs with credentials or query strings are refused,
-and a symlinked skill in the repository is refused. `rsbx skills update [NAME]`
+and a symlinked skill in the repository is refused. `bourn skills update [NAME]`
 re-clones the recorded repository and refreshes skills whose installed copy is
 unchanged; a skill edited locally is refused. Guest VM delivery is not
 implemented. Import currently fails closed on platforms without safe source and
 hard-link checks.
 
-Remote MCP servers can be registered with `rsbx mcp add NAME --url
+Remote MCP servers can be registered with `bourn mcp add NAME --url
 https://HOST/mcp`. All remote headers must use host-vault references. Use
 `--secret-header 'X-API-Key: ${PLACEHOLDER}'`, or Docker-compatible `--header`
 with the same placeholder syntax. Both flags reject literal values; header
 templates are sent through the vault-backed API field and resolved by the
 daemon for each request. Store values with
-`rsbx secret set mcp:NAME:PLACEHOLDER`. The daemon requires the exact host to be
+`bourn secret set mcp:NAME:PLACEHOLDER`. The daemon requires the exact host to be
 in `mcp.remote.allowedHosts`.
 
-`rsbx cp` copies regular files and directory trees in either direction; exactly
+`bourn cp` copies regular files and directory trees in either direction; exactly
 one side is `SANDBOX:PATH` with an absolute guest path. A guest destination
 ending in `/` or an existing guest directory, and an existing host directory,
 are used as containers.
@@ -390,7 +393,7 @@ inside a sandbox workspace, no followed link may escape that workspace
 (including when the workspace itself is reached through a symlink); cycles and
 special files fail closed.
 
-`rsbx diagnose` grades installation, platform, storage and daemon connection
+`bourn diagnose` grades installation, platform, storage and daemon connection
 checks. `--json`/`--format json|yaml` emit sbx's flat `version`, `checks[]`
 (`name`, `status`, `message`, `detail`, `hint`) and `summary` schema, and
 `--format github-issue` prints a Markdown issue body with the JSON report
@@ -401,11 +404,11 @@ revealing user topology (short paths and `scheme://` URLs are not rewritten).
 Warnings and skipped checks exit 0; a signed-out daemon is a warning
 because the installation is unconfigured rather than broken. Only failed
 checks, such as an unreachable daemon or an unwritable state directory, exit 1.
-`rsbx stop`, `rm` and `prune` accept `--format table|json|yaml` and
+`bourn stop`, `rm` and `prune` accept `--format table|json|yaml` and
 `--json`. `rm`, `stop` and actual `prune` removals emit the sbx action records
 `{action, resource, name}`; `prune --dry-run` emits the sbx envelope
 `{"would_remove":[{name,agent,stopped_at,workspaces}],"skipped_unknown_stop":[]}`.
-`rsbx ls` retrieves all pages; `--limit N` caps the number of returned
+`bourn ls` retrieves all pages; `--limit N` caps the number of returned
 sandboxes (1-1000), and every sandbox is listed without it. `--format`
 accepts `table`, `json` or `yaml`; `--json` is the JSON shorthand, and `-q`
 prints names only. JSON/YAML use the sbx schema: `name`, `id`, `agent`,
@@ -419,23 +422,23 @@ sandboxes only, with `--dry-run` to preview and `--filter until=TIMESTAMP|DURATI
 to select sandboxes stopped before that point (RFC 3339, Unix seconds or a
 non-negative Go duration relative to now).
 
-`rsbx secret set --registry` prompts for the password without echo. For automation, pipe a
+`bourn secret set --registry` prompts for the password without echo. For automation, pipe a
 token through stdin with `--password-stdin`; never pass it as an argument or
 environment variable. Credentials are stored in the host OS credential vault
 with host-only scope by default. `--all-sandboxes` and `--sandbox NAME` store
-separate scoped entries. `rsbx secret rm --registry` removes the selected entry.
+separate scoped entries. `bourn secret rm --registry` removes the selected entry.
 Without `--all-sandboxes` or `--sandbox NAME`, it removes both host-only and
 all-sandboxes entries for that registry. Registry removals prompt in a terminal;
 pass `--force`/`-f` for automation. `secret rm` also accepts `remove`, `delete`,
 and `unset`; `secret ls` accepts the `list` alias and Docker-style filters.
-`rsbx secret rm --all` removes all currently inventoried service secrets, registry
+`bourn secret rm --all` removes all currently inventoried service secrets, registry
 credentials, and Docker/OpenAI account tokens across scopes after confirmation
 (or with `--force`). A failure during deletion can leave a partial result.
 Custom-secret storage is not implemented and is excluded; the command prints
-that limitation. Running `rsbx secret rm` without a name opens an interactive
+that limitation. Running `bourn secret rm` without a name opens an interactive
 selector for currently inventoried service, registry, and Docker/OpenAI account
 credentials; Enter removes the highlighted item and `q` cancels.
-Like Docker `sbx`, `rsbx secret rm openai` removes both the global OpenAI API
+Like Docker `sbx`, `bourn secret rm openai` removes both the global OpenAI API
 key and host OAuth session. Use `--oauth` to remove only OAuth; `--sandbox`
 removes only that sandbox's API key.
 
@@ -448,9 +451,9 @@ providers; noninteractive callers must name the service explicitly.
 Service secrets can also use a host-side dynamic source:
 
 ```sh
-rsbx secret set anthropic --ref 'op://Work/Anthropic/credential'
-rsbx secret set openai --ref 'arn:aws:secretsmanager:us-west-2:123456789012:secret:openai-api-key' --refresh 30m
-rsbx secret set github --command 'gh auth token' --refresh on-demand
+bourn secret set anthropic --ref 'op://Work/Anthropic/credential'
+bourn secret set openai --ref 'arn:aws:secretsmanager:us-west-2:123456789012:secret:openai-api-key' --refresh 30m
+bourn secret set github --command 'gh auth token' --refresh on-demand
 ```
 
 The authenticated `op` or `aws` CLI must be available to the daemon on the
@@ -468,19 +471,19 @@ stores a source without resolving it during setup. `--show-error` can expose
 provider stderr during initial verification and may print sensitive information.
 Custom-secret placeholders remain unsupported.
 
-Registry credentials previously managed with `rsbx login --registry` and
-`rsbx logout --registry` are now managed with `rsbx secret set --registry`,
-`rsbx secret ls` and `rsbx secret rm --registry`; existing keychain entries do
+Registry credentials previously managed with `bourn login --registry` and
+`bourn logout --registry` are now managed with `bourn secret set --registry`,
+`bourn secret ls` and `bourn secret rm --registry`; existing keychain entries do
 not need to be moved, but entries created before the index was introduced are
 not listed until they are re-saved.
 
-`rsbx secret set openai --oauth` starts the OpenAI/Codex PKCE flow on the host
+`bourn secret set openai --oauth` starts the OpenAI/Codex PKCE flow on the host
 and stores access, refresh, and ID tokens in the host credential vault. The
 registered loopback callback uses `127.0.0.1:1455` with `1457` as a fallback.
-Use `rsbx secret rm openai --oauth` to remove the OAuth record and request
+Use `bourn secret rm openai --oauth` to remove the OAuth record and request
 best-effort upstream revocation. For clients that accept a bearer token through
 `OPENAI_API_KEY`, configure the explicit host broker reference when creating a
-sandbox: `rsbx run --env 'OPENAI_API_KEY=${oauth:openai}' ...`. The guest gets
+sandbox: `bourn run --env 'OPENAI_API_KEY=${oauth:openai}' ...`. The guest gets
 only a placeholder; the daemon refreshes and injects the host token on requests
 to the scoped ChatGPT Codex backend (`chatgpt.com/backend-api/codex/`). Paths
 outside that prefix, unrelated domains and denied resolved addresses fail
@@ -488,7 +491,7 @@ closed before the credential is forwarded. Generic kit OAuth declarations are
 represented in the API contract, but custom token-endpoint interception and
 credential-file setup are not enabled by this daemon yet.
 
-`rsbx run codex` uses host credentials before starting the agent. An explicit
+`bourn run codex` uses host credentials before starting the agent. An explicit
 `OPENAI_API_KEY` or `OPENAI_BASE_URL` is left to the caller. Otherwise, the CLI
 checks secret metadata (never secret values) and uses a stored OpenAI API key
 through the service proxy when one applies to the selected sandbox. If no API
@@ -508,19 +511,19 @@ spec:
         resourceHosts: [api.openai.com]
 ```
 
-`rsbx run --kit FILE` checks host credential status and starts the host login
+`bourn run --kit FILE` checks host credential status and starts the host login
 flow if needed. The OpenAI issuer, token endpoint, and resource policy are fixed
 by the daemon; a kit cannot override them. Generic Docker v2 OAuth declarations
 are parsed and transported by CLI/API, but the daemon still rejects them until
 host TLS interception, resource routing, guest credential-file setup, and
 per-sandbox vault lifecycle are implemented.
 
-`rsbx login` and `rsbx logout` are reserved for Docker account authentication,
+`bourn login` and `bourn logout` are reserved for Docker account authentication,
 using the same Docker public device-flow client as Docker CLI and Docker
 Sandboxes. Login starts device authorization at Docker, opens the browser,
 waits for approval, exchanges the grant for a Docker Hub PAT, and stores the
 credentials in the native host vault. No Gyrel OAuth registration is needed.
-For headless login, use `rsbx login --username USER --password-stdin` and pipe a
+For headless login, use `bourn login --username USER --password-stdin` and pipe a
 Docker Hub password or personal access token into stdin. The daemon validates it
 with Docker Hub before storing it; the token is never accepted as a command-line
 argument, printed, or written into the OAuth account record.
@@ -528,10 +531,10 @@ Existing Docker Hub registry entries cause login to fail instead of being
 overwritten. Authenticated sandbox registry pulls are not connected to the
 guest network path yet.
 
-`rsbx logout` asks before stopping running local sandboxes. `--force`/`-f` skips
+`bourn logout` asks before stopping running local sandboxes. `--force`/`-f` skips
 the prompt, stops only sandboxes owned by the selected local daemon, then removes
 the OAuth-owned Docker Hub credentials and requests provider token revocation.
-Registry credentials created separately with `rsbx secret set` are preserved.
+Registry credentials created separately with `bourn secret set` are preserved.
 If the provider cannot revoke a refresh token, the CLI reports that local
 credentials were removed but remote revocation did not complete.
 
@@ -540,7 +543,7 @@ registry or enable authenticated pulls from a sandbox. Registry broker and
 policy enforcement are still under implementation; the command says so on
 success.
 
-`SANDBOXES_SOCKET` can replace the `--socket` flag. Gyrel commands and examples use `rsbx`; `sandboxes` is only the repository name. Docker Sandboxes commands are written as `sbx ...` only when explicitly discussing Docker's original product. A Gyrel `sbx` compatibility alias is not installed by default; it requires that `command -v sbx` be empty and explicit user consent.
+`SANDBOXES_SOCKET` can replace the `--socket` flag. Gyrel commands and examples use `bourn`; `sandboxes` is only the repository name. Docker Sandboxes commands are written as `sbx ...` only when explicitly discussing Docker's original product. A Gyrel `sbx` compatibility alias is not installed by default; it requires that `command -v sbx` be empty and explicit user consent.
 
 ## Development
 
@@ -552,8 +555,8 @@ make build
 ```
 
 For local development with the sibling daemon checkout and `modules/go.work`,
-`make dev-bundle` builds `dist/rsbx` and `dist/sandboxesd`. Start the daemon
-in a terminal with `dist/sandboxesd`, then use `dist/rsbx` in another terminal.
+`make dev-bundle` builds `dist/bourn` and `dist/sandboxesd`. Start the daemon
+in a terminal with `dist/sandboxesd`, then use `dist/bourn` in another terminal.
 This bundle currently starts the state-only daemon: it does not install a
 service, configure a VM runtime, or provide account OAuth. It is not a release
 package; releases must build against tagged dependencies.

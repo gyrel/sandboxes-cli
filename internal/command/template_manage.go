@@ -18,26 +18,26 @@ import (
 // `template load FILE [NAME]`, `template rm NAME [-f]`,
 // `template export NAME OUTPUT`.
 
-const templateSaveUsage = `usage: rsbx template save SANDBOX TAG [--output PATH]
+const templateSaveUsage = `usage: bourn template save SANDBOX TAG [--output PATH]
 
 Capture a sandbox filesystem into a new template image. Stopped sandboxes
 are restored to stopped after the capture; running sandboxes are captured
 in place. Requires daemon template support (API 0.0.33 or newer).
 `
 
-const templateLoadUsage = `usage: rsbx template load FILE [NAME]
+const templateLoadUsage = `usage: bourn template load FILE [NAME]
 
 Import an OCI or docker-save template archive. NAME overrides the archived
 reference.
 `
 
-const templateRemoveUsage = `usage: rsbx template rm [-f] NAME
+const templateRemoveUsage = `usage: bourn template rm [-f] NAME
 
 Remove a recorded template. Sandboxes that still boot from it block the
 removal; -f skips the confirmation prompt, not the reference guard.
 `
 
-const templateExportUsage = `usage: rsbx template export NAME OUTPUT
+const templateExportUsage = `usage: bourn template export NAME OUTPUT
 
 Write a docker-save archive of a recorded template. Existing OUTPUT files
 are refused.

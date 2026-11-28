@@ -26,8 +26,8 @@ const (
 	diagnoseFail  = "fail"
 	diagnoseWarn  = "warn"
 	diagnoseSkip  = "skip"
-	diagnoseUsage = `usage: rsbx diagnose [--format table|json|yaml|github-issue] [--json]
-       rsbx diagnose --bundle [--out PATH] [--sandbox NAME] [--since TIME]
+	diagnoseUsage = `usage: bourn diagnose [--format table|json|yaml|github-issue] [--json]
+       bourn diagnose --bundle [--out PATH] [--sandbox NAME] [--since TIME]
                      [--paranoid]
 
 Diagnose host installation, platform, storage and daemon connection checks.
@@ -35,7 +35,7 @@ JSON and YAML use sbx's flat report schema: version, checks[] with name, status,
 message, detail and hint, plus a summary. github-issue emits a Markdown issue
 body with the JSON report embedded.
 
-Without --bundle the host report is printed. With --bundle, rsbx collects the
+Without --bundle the host report is printed. With --bundle, bourn collects the
 same state plus bounded daemon data into a redacted .tar.gz archive instead.
 Secret values, workspace host paths and network rule targets are never written.
 Absolute paths with three or more segments in the daemon log tail are hashed as
@@ -518,7 +518,7 @@ func checkSSHClientConfig() diagnoseCheck {
 	}
 	if containsGyrelSSHConfig(string(data)) {
 		check.Status = diagnosePass
-		check.Detail = "rsbx managed entries present"
+		check.Detail = "bourn managed entries present"
 		return check
 	}
 	check.Status = diagnosePass
@@ -539,7 +539,7 @@ func (r *Runner) checkAuthentication(ctx context.Context, client sdk.Client) dia
 		// A signed-out installation is unconfigured, not broken. sbx reports a
 		// warning and still exits 0; only hard failures make the report fail.
 		check.Status = diagnoseWarn
-		check.Detail = "not signed in; run rsbx login to enable registry and account features"
+		check.Detail = "not signed in; run bourn login to enable registry and account features"
 		return check
 	}
 	check.Status = diagnosePass

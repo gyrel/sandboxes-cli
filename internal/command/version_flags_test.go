@@ -102,7 +102,7 @@ func TestVersionAcceptedFlagForms(t *testing.T) {
 					}
 				}
 			default:
-				if !strings.Contains(out.String(), "rsbx version v"+version.Version) || strings.Contains(out.String(), "Client Version:") {
+				if !strings.Contains(out.String(), "bourn version v"+version.Version) || strings.Contains(out.String(), "Client Version:") {
 					t.Fatalf("plain output=%q", out.String())
 				}
 			}
@@ -121,103 +121,103 @@ func TestVersionFlagErrorsMatchReference(t *testing.T) {
 			name: "format text",
 			args: []string{"version", "--format", "text"},
 			want: `error: invalid argument "text" for "--format" flag: unknown format "text"; use table, json or yaml`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "format unknown",
 			args: []string{"version", "--format", "bogus"},
 			want: `error: invalid argument "bogus" for "--format" flag: unknown format "bogus"; use table, json or yaml`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "format missing value",
 			args: []string{"version", "--format"},
 			want: "error: flag needs an argument: --format",
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "unknown long flag",
 			args: []string{"version", "--nope"},
 			want: "error: unknown flag: --nope",
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "unknown short flag",
 			args: []string{"version", "-j"},
 			want: "error: unknown shorthand flag: 'j' in -j",
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "single dash long flag",
 			args: []string{"version", "-format", "table"},
 			want: "error: unknown shorthand flag: 'f' in -format",
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "invalid debug long",
 			args: []string{"version", "--debug=maybe"},
 			want: `error: invalid argument "maybe" for "-D, --debug" flag: strconv.ParseBool: parsing "maybe": invalid syntax`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "invalid debug short",
 			args: []string{"version", "-D=maybe"},
 			want: `error: invalid argument "maybe" for "-D, --debug" flag: strconv.ParseBool: parsing "maybe": invalid syntax`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "invalid json",
 			args: []string{"version", "--json=maybe"},
 			want: `error: invalid argument "maybe" for "--json" flag: strconv.ParseBool: parsing "maybe": invalid syntax`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "invalid help",
 			args: []string{"version", "--help=maybe"},
 			want: `error: invalid argument "maybe" for "-h, --help" flag: strconv.ParseBool: parsing "maybe": invalid syntax`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "positional argument",
 			args: []string{"version", "extra"},
 			want: "error: " + versionNoArgsMessage,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "after terminator",
 			args: []string{"version", "--", "--debug"},
 			want: "error: " + versionNoArgsMessage,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "group conflict",
 			args: []string{"version", "--json", "--format", "yaml"},
 			want: "error: " + versionFlagGroupError,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "group conflict explicit false",
 			args: []string{"version", "--json=false", "--format", "table"},
 			want: "error: " + versionFlagGroupError,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "invalid format beats help",
 			args: []string{"version", "--format", "bogus", "--help"},
 			want: `error: invalid argument "bogus" for "--format" flag: unknown format "bogus"; use table, json or yaml`,
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "unknown beats help",
 			args: []string{"version", "--help", "--nope"},
 			want: "error: unknown flag: --nope",
-			hint: "try: rsbx version --help",
+			hint: "try: bourn version --help",
 		},
 		{
 			name: "global invalid debug",
 			args: []string{"--debug=maybe", "version"},
 			want: `error: invalid argument "maybe" for "-D, --debug" flag: strconv.ParseBool: parsing "maybe": invalid syntax`,
-			hint: "try: rsbx --help",
+			hint: "try: bourn --help",
 		},
 	}
 	for _, tt := range tests {

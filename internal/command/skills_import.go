@@ -17,8 +17,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const skillsImportUsage = `usage: rsbx skills import [--force] [PATH]
-       rsbx skills import --dry-run
+const skillsImportUsage = `usage: bourn skills import [--force] [PATH]
+       bourn skills import --dry-run
 
 Without PATH, import skills from supported host directories in priority order.
 Import a local skill directory into Gyrel's host-side skills store. PATH must

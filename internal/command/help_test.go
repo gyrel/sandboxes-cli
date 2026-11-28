@@ -44,12 +44,12 @@ func TestHelpSubcommandPrintsCommandUsage(t *testing.T) {
 		command string
 		want    string
 	}{
-		{command: "run", want: "  rsbx run"},
-		{command: "rm", want: "  rsbx rm"},
-		{command: "ls", want: "  rsbx ls"},
-		{command: "stop", want: "  rsbx stop"},
-		{command: "version", want: "  rsbx version"},
-		{command: "policy", want: "  rsbx policy"},
+		{command: "run", want: "  bourn run"},
+		{command: "rm", want: "  bourn rm"},
+		{command: "ls", want: "  bourn ls"},
+		{command: "stop", want: "  bourn stop"},
+		{command: "version", want: "  bourn version"},
+		{command: "policy", want: "  bourn policy"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.command, func(t *testing.T) {

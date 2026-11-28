@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install rsbx from a signed Gyrel GitHub release without manual approval.
+# Install bourn from a signed Gyrel GitHub release without manual approval.
 #
 # The binary is checked against SHA256SUMS, its SLSA provenance is verified
 # when the GitHub CLI is available, it is ad-hoc signed on macOS and the
@@ -50,8 +50,8 @@ case "$arch" in
   *) echo "unsupported architecture: $arch" >&2; exit 1 ;;
 esac
 
-asset="rsbx-${goos}-${goarch}"
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/rsbx-install.XXXXXX")"
+asset="bourn-${goos}-${goarch}"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/bourn-install.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 if [ -z "$file" ]; then
@@ -114,8 +114,10 @@ if [ "$goos" = "darwin" ]; then
   fi
 fi
 mkdir -p "$dir"
-install -m 0755 "$file" "$dir/rsbx"
-echo "installed $dir/rsbx"
+install -m 0755 "$file" "$dir/bourn"
+# Keep the transition-era name working; the binary warns when invoked as rsbx.
+ln -sf bourn "$dir/rsbx"
+echo "installed $dir/bourn (rsbx alias)"
 case ":$PATH:" in
   *":$dir:"*) ;;
   *) echo "add $dir to PATH, for example: export PATH=\"$dir:\$PATH\"" ;;

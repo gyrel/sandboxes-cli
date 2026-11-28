@@ -46,14 +46,14 @@ func (r *Runner) serviceSecretImport(ctx context.Context, args []string) int {
 		return code
 	}
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintf(r.Err, "error: accepts at most 1 arg(s), received %d\n  try: rsbx secret import --help\n", fs.NArg())
+		_, _ = fmt.Fprintf(r.Err, "error: accepts at most 1 arg(s), received %d\n  try: bourn secret import --help\n", fs.NArg())
 		return 1
 	}
 	requested := ""
 	if fs.NArg() == 1 {
 		requested = strings.ToLower(fs.Arg(0))
 		if !validServiceSecret(requested) {
-			_, _ = fmt.Fprintf(r.Err, "error: unknown service %q (available: %s)\n  try: rsbx secret import --help\n", requested, strings.Join(serviceSecretNames, ", "))
+			_, _ = fmt.Fprintf(r.Err, "error: unknown service %q (available: %s)\n  try: bourn secret import --help\n", requested, strings.Join(serviceSecretNames, ", "))
 			return 1
 		}
 	}
@@ -162,7 +162,7 @@ func (r *Runner) serviceSecretImport(ctx context.Context, args []string) int {
 		if requested != "" {
 			_, _ = fmt.Fprintf(r.Err, "No env var detected for %q on the host. Either the env var isn't set, or %q isn't a known credential service.\n", requested, requested)
 		} else {
-			_, _ = fmt.Fprintln(r.Err, "No credential env vars detected on the host. Set e.g. OPENAI_API_KEY in your shell and re-run, or use `rsbx secret set` to enter a value directly.")
+			_, _ = fmt.Fprintln(r.Err, "No credential env vars detected on the host. Set e.g. OPENAI_API_KEY in your shell and re-run, or use `bourn secret set` to enter a value directly.")
 		}
 	}
 	return 0

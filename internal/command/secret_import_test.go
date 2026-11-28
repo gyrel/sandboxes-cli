@@ -64,7 +64,7 @@ func TestSecretImportUnknownFlagMatchesDockerDiagnostic(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"secret", "import", "--bad-option"}); code != 1 {
 		t.Fatalf("exit=%d output=%q", code, output.String())
 	}
-	want := "error: unknown flag: --bad-option\n  try: rsbx secret import --help\n"
+	want := "error: unknown flag: --bad-option\n  try: bourn secret import --help\n"
 	if output.String() != want {
 		t.Fatalf("output=%q, want %q", output.String(), want)
 	}
@@ -290,7 +290,7 @@ func TestSecretImportReportsNoDetectedCredentialsLikeDocker(t *testing.T) {
 		if code := runner.Run(context.Background(), args); code != 0 {
 			t.Fatalf("%v exit=%d output=%q", args, code, output.String())
 		}
-		want := "No credential env vars detected on the host. Set e.g. OPENAI_API_KEY in your shell and re-run, or use `rsbx secret set` to enter a value directly."
+		want := "No credential env vars detected on the host. Set e.g. OPENAI_API_KEY in your shell and re-run, or use `bourn secret set` to enter a value directly."
 		if !strings.Contains(output.String(), want) {
 			t.Errorf("%v missing Docker-compatible diagnostic: %q", args, output.String())
 		}
@@ -311,7 +311,7 @@ func TestSecretImportUnknownServiceMatchesDockerDiagnostic(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"secret", "import", "invalid-service", "--dry-run"}); code != 1 {
 		t.Fatalf("exit=%d output=%q", code, output.String())
 	}
-	want := "error: unknown service \"invalid-service\" (available: " + strings.Join(serviceSecretNames, ", ") + ")\n  try: rsbx secret import --help"
+	want := "error: unknown service \"invalid-service\" (available: " + strings.Join(serviceSecretNames, ", ") + ")\n  try: bourn secret import --help"
 	if !strings.Contains(output.String(), want) {
 		t.Fatalf("missing Docker-compatible error: %q", output.String())
 	}
@@ -333,7 +333,7 @@ func TestSecretImportRejectsExtraPositionalsLikeDocker(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"secret", "import", "github", "extra"}); code != 1 {
 		t.Fatalf("exit=%d output=%q", code, output.String())
 	}
-	if !strings.Contains(output.String(), "error: accepts at most 1 arg(s), received 2\n  try: rsbx secret import --help") {
+	if !strings.Contains(output.String(), "error: accepts at most 1 arg(s), received 2\n  try: bourn secret import --help") {
 		t.Fatalf("missing Docker-compatible argument error: %q", output.String())
 	}
 	if newClientCalled {

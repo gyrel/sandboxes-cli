@@ -80,7 +80,7 @@ func (r *Runner) completion(args []string) int {
 		return r.showCommandHelp(completionHelp())
 	}
 	if len(args) != 1 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx completion bash|zsh|fish|powershell")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn completion bash|zsh|fish|powershell")
 		return 2
 	}
 	script, err := completionScript(args[0])
@@ -115,8 +115,8 @@ func completionTopLevelWords() []string {
 
 func bashCompletionScript() string {
 	var b strings.Builder
-	b.WriteString(`# bash completion for rsbx
-_rsbx_completion() {
+	b.WriteString(`# bash completion for bourn
+_bourn_completion() {
   local cur prev cmd
   cur="${COMP_WORDS[COMP_CWORD]}"
   prev="${COMP_WORDS[COMP_CWORD-1]}"
@@ -158,14 +158,14 @@ _rsbx_completion() {
 	b.WriteString(`    *) COMPREPLY=() ;;
   esac
 }
-complete -F _rsbx_completion rsbx
+complete -F _bourn_completion bourn
 `)
 	return b.String()
 }
 
 func zshCompletionScript() string {
 	var b strings.Builder
-	b.WriteString("#compdef rsbx\n\n_rsbx() {\n  local -a commands\n  commands=(")
+	b.WriteString("#compdef bourn\n\n_bourn() {\n  local -a commands\n  commands=(")
 	b.WriteString(strings.Join(completionCommands(), " "))
 	b.WriteString(")\n\n  local cmd\n  cmd=\"${words[2]}\"\n\n  case \"$cmd\" in\n")
 	for _, name := range sortedKeys(completionTree) {
@@ -182,30 +182,30 @@ func zshCompletionScript() string {
 	b.WriteString(`  esac
 }
 
-compdef _rsbx rsbx
+compdef _bourn bourn
 `)
 	return b.String()
 }
 
 func fishCompletionScript() string {
 	var b strings.Builder
-	b.WriteString("complete -c rsbx -f\n")
-	b.WriteString("complete -c rsbx -l debug -s D\n")
-	b.WriteString("complete -c rsbx -l socket -r\n")
-	b.WriteString("complete -c rsbx -l help -s h\n")
+	b.WriteString("complete -c bourn -f\n")
+	b.WriteString("complete -c bourn -l debug -s D\n")
+	b.WriteString("complete -c bourn -l socket -r\n")
+	b.WriteString("complete -c bourn -l help -s h\n")
 	for _, name := range completionCommands() {
-		fmt.Fprintf(&b, "complete -c rsbx -n '__fish_use_subcommand' -a %s\n", name)
+		fmt.Fprintf(&b, "complete -c bourn -n '__fish_use_subcommand' -a %s\n", name)
 	}
 	for _, name := range sortedKeys(completionTree) {
 		for _, flag := range completionTree[name] {
 			if strings.HasPrefix(flag, "--") {
-				fmt.Fprintf(&b, "complete -c rsbx -n '__fish_seen_subcommand_from %s' -l %s\n", name, strings.TrimPrefix(flag, "--"))
+				fmt.Fprintf(&b, "complete -c bourn -n '__fish_seen_subcommand_from %s' -l %s\n", name, strings.TrimPrefix(flag, "--"))
 			} else if len(flag) == 2 && strings.HasPrefix(flag, "-") {
-				fmt.Fprintf(&b, "complete -c rsbx -n '__fish_seen_subcommand_from %s' -s %s\n", name, strings.TrimPrefix(flag, "-"))
+				fmt.Fprintf(&b, "complete -c bourn -n '__fish_seen_subcommand_from %s' -s %s\n", name, strings.TrimPrefix(flag, "-"))
 			}
 		}
 		for _, sub := range completionSubcommands[name] {
-			fmt.Fprintf(&b, "complete -c rsbx -n '__fish_seen_subcommand_from %s' -a %s\n", name, sub)
+			fmt.Fprintf(&b, "complete -c bourn -n '__fish_seen_subcommand_from %s' -a %s\n", name, sub)
 		}
 	}
 	return b.String()
@@ -213,7 +213,7 @@ func fishCompletionScript() string {
 
 func powershellCompletionScript() string {
 	var b strings.Builder
-	b.WriteString("Register-ArgumentCompleter -Native -CommandName rsbx -ScriptBlock {\n  param($wordToComplete, $commandAst, $cursorPosition)\n")
+	b.WriteString("Register-ArgumentCompleter -Native -CommandName bourn -ScriptBlock {\n  param($wordToComplete, $commandAst, $cursorPosition)\n")
 	b.WriteString("  $commands = @(")
 	b.WriteString(strings.Join(quotedCommands(), ", "))
 	b.WriteString(")\n")

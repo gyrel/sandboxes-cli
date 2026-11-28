@@ -11,7 +11,7 @@ import (
 	"golang.org/x/term"
 )
 
-// deployProgress renders a live deployment indicator for rsbx run on the
+// deployProgress renders a live deployment indicator for bourn run on the
 // error stream, styled to match the Docker sbx v0.50.1 baseline captured in
 // docs/REVERSE-ENGINEERING.md (2026-11-20 PTY comparison): a SANDBOX summary
 // block, magenta braille spinner stages with em-dash grammar settled as green

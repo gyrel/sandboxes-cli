@@ -98,7 +98,7 @@ func selectUpdateEntries(registry skillsRegistry, names []string) ([]skillsRegis
 			return nil, fmt.Errorf("skills update: skill %q is not managed by Gyrel", name)
 		}
 		if entry.Repository == "" {
-			return nil, fmt.Errorf("skills update: skill %q was not added from a repository; skills installed with 'rsbx skills import' must be added from a repository before they can be updated", name)
+			return nil, fmt.Errorf("skills update: skill %q was not added from a repository; skills installed with 'bourn skills import' must be added from a repository before they can be updated", name)
 		}
 		entries = append(entries, entry)
 	}

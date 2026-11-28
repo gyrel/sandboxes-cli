@@ -50,7 +50,7 @@ func (r *Runner) prepareSkillsOption(flagMode string) (*sdk.SkillsOptions, error
 }
 
 // catalogDefaultSkillsMode reads the declared catalog default so the CLI and
-// `rsbx settings ls` can never disagree.
+// `bourn settings ls` can never disagree.
 func catalogDefaultSkillsMode() string {
 	for _, entry := range settings.Catalog() {
 		if entry.Key == skillsDefaultModeKey {
@@ -61,7 +61,7 @@ func catalogDefaultSkillsMode() string {
 }
 
 // prepareRunSkills turns the --skills mode into a store request. The store is
-// created on demand with the same layout as `rsbx skills import`, so a default
+// created on demand with the same layout as `bourn skills import`, so a default
 // read-only request never depends on an explicitly pre-created directory.
 // Callers must resolve an omitted flag through resolveSkillsMode first.
 func prepareSkills(mode string) (*sdk.SkillsOptions, error) {

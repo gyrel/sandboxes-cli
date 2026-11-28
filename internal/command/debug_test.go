@@ -61,7 +61,7 @@ func TestDebugVersionTextShowsClientAndServer(t *testing.T) {
 			t.Fatalf("output lacks %q: %q", want, out.String())
 		}
 	}
-	if strings.Contains(out.String(), "rsbx version v") {
+	if strings.Contains(out.String(), "bourn version v") {
 		t.Fatalf("debug output used the non-debug line: %q", out.String())
 	}
 }
@@ -82,9 +82,9 @@ func TestDebugFlagInvalidValueMatchesReferenceError(t *testing.T) {
 		args []string
 		hint string
 	}{
-		{args: []string{"version", "--debug=maybe"}, hint: "try: rsbx version --help"},
-		{args: []string{"version", "-D=maybe"}, hint: "try: rsbx version --help"},
-		{args: []string{"--debug=maybe", "version"}, hint: "try: rsbx --help"},
+		{args: []string{"version", "--debug=maybe"}, hint: "try: bourn version --help"},
+		{args: []string{"version", "-D=maybe"}, hint: "try: bourn version --help"},
+		{args: []string{"--debug=maybe", "version"}, hint: "try: bourn --help"},
 	}
 	for _, tt := range tests {
 		t.Run(strings.Join(tt.args, " "), func(t *testing.T) {
@@ -114,7 +114,7 @@ func TestDebugPrefixAcceptedForAllCommands(t *testing.T) {
 		if code := runner.Run(context.Background(), args); code != 0 {
 			t.Fatalf("%v: exit=%d stdout=%q stderr=%q", args, code, out.String(), stderr.String())
 		}
-		if !strings.Contains(out.String(), "# bash completion for rsbx") {
+		if !strings.Contains(out.String(), "# bash completion for bourn") {
 			t.Fatalf("%v: output=%q", args, out.String())
 		}
 		if !strings.Contains(stderr.String(), "msg=command.start command=completion") {
@@ -158,7 +158,7 @@ func TestDebugFalsePrefixAllowsUnsupportedCommands(t *testing.T) {
 		if code := runner.Run(context.Background(), args); code != 0 {
 			t.Fatalf("%v: exit=%d output=%q", args, code, out.String())
 		}
-		if !strings.Contains(out.String(), "# bash completion for rsbx") {
+		if !strings.Contains(out.String(), "# bash completion for bourn") {
 			t.Fatalf("%v: output=%q", args, out.String())
 		}
 	}
@@ -176,20 +176,20 @@ func TestDebugAfterSubcommandIsGlobal(t *testing.T) {
 			name: "exec after command with false",
 			args: []string{"exec", "-t", "--debug=false", "--help"},
 			code: 0,
-			want: []string{"Usage:", "rsbx exec [flags] SANDBOX COMMAND"},
+			want: []string{"Usage:", "bourn exec [flags] SANDBOX COMMAND"},
 		},
 		{
 			name: "completion after shell",
 			args: []string{"completion", "bash", "--debug"},
 			code: 0,
-			want: []string{"# bash completion for rsbx"},
+			want: []string{"# bash completion for bourn"},
 			on:   true,
 		},
 		{
 			name: "ls before help",
 			args: []string{"ls", "--debug", "--help"},
 			code: 0,
-			want: []string{"Usage:", "rsbx ls [flags]"},
+			want: []string{"Usage:", "bourn ls [flags]"},
 			on:   true,
 		},
 	}
@@ -222,7 +222,7 @@ func TestDebugDoesNotConsumeExecFlagValues(t *testing.T) {
 	if code := runner.Run(context.Background(), args); code != 0 {
 		t.Fatalf("exit=%d stdout=%q stderr=%q", code, out.String(), stderr.String())
 	}
-	if !strings.Contains(out.String(), "rsbx exec [flags] SANDBOX COMMAND") {
+	if !strings.Contains(out.String(), "bourn exec [flags] SANDBOX COMMAND") {
 		t.Fatalf("output=%q", out.String())
 	}
 	if runner.Debug {
@@ -380,7 +380,7 @@ func TestDebugPrefixDoesNotChangeHelpLikeOperands(t *testing.T) {
 		if code := runner.Run(context.Background(), []string{"--debug", "exec", "dev", "--help"}); code != 0 {
 			t.Fatalf("exit=%d stdout=%q", code, out.String())
 		}
-		if !strings.Contains(out.String(), "rsbx exec [flags] SANDBOX COMMAND") {
+		if !strings.Contains(out.String(), "bourn exec [flags] SANDBOX COMMAND") {
 			t.Fatalf("help output=%q", out.String())
 		}
 	})
@@ -390,7 +390,7 @@ func TestDebugPrefixDoesNotChangeHelpLikeOperands(t *testing.T) {
 		if code := runner.Run(context.Background(), args); code != 0 {
 			t.Fatalf("exit=%d stdout=%q", code, out.String())
 		}
-		if !strings.Contains(out.String(), "rsbx run [flags] [AGENT] [PATH...]") {
+		if !strings.Contains(out.String(), "bourn run [flags] [AGENT] [PATH...]") {
 			t.Fatalf("help output=%q", out.String())
 		}
 	})
@@ -440,7 +440,7 @@ func TestRunnerReuseResetsDebugMode(t *testing.T) {
 	if code := runner.Run(context.Background(), []string{"version"}); code != 0 {
 		t.Fatalf("plain version: exit=%d stdout=%q stderr=%q", code, out.String(), stderr.String())
 	}
-	if runner.Debug || strings.Contains(out.String(), "Client Version:") || !strings.Contains(out.String(), "rsbx version") {
+	if runner.Debug || strings.Contains(out.String(), "Client Version:") || !strings.Contains(out.String(), "bourn version") {
 		t.Fatalf("debug leaked into the second run: debug=%t output=%q", runner.Debug, out.String())
 	}
 

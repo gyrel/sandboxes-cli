@@ -29,7 +29,7 @@ func (r *Runner) environmentCreate(ctx context.Context, args []string) int {
 	}
 	plan, environment, workspacePath, memory, err := loadEnvironmentCreatePlan(options)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env create: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env create: %s\n", err)
 		return 1
 	}
 	defer clear(environment)
@@ -218,11 +218,11 @@ func (r *Runner) environmentExec(ctx context.Context, args []string) int {
 	}
 	createArgs, execArgs, command, err := splitEnvironmentExecArgs(args)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env exec: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env exec: %s\n", err)
 		return 2
 	}
 	if len(command) == 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx env exec [flags] [PATH...] [--] COMMAND [ARG...]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn env exec [flags] [PATH...] [--] COMMAND [ARG...]")
 		return 2
 	}
 	options, err := parseEnvironmentCreateOptions(r, createArgs)
@@ -231,7 +231,7 @@ func (r *Runner) environmentExec(ctx context.Context, args []string) int {
 	}
 	plan, environment, workspacePath, _, err := loadEnvironmentCreatePlan(options)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env exec: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env exec: %s\n", err)
 		return 1
 	}
 	clear(environment)
@@ -248,15 +248,15 @@ func (r *Runner) environmentExec(ctx context.Context, args []string) int {
 		return 125
 	}
 	if !found {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env exec: environment sandbox %q does not exist; run 'rsbx env create' first\n", plan.Name)
+		_, _ = fmt.Fprintf(r.Err, "bourn env exec: environment sandbox %q does not exist; run 'bourn env create' first\n", plan.Name)
 		return 125
 	}
 	if sandbox.Agent != plan.Agent {
-		_, _ = fmt.Fprintln(r.Err, "rsbx env exec: existing sandbox agent does not match the environment")
+		_, _ = fmt.Fprintln(r.Err, "bourn env exec: existing sandbox agent does not match the environment")
 		return 125
 	}
 	if err := checkReusedWorkspace(sandbox, request.Workspaces); err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env exec: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env exec: %s\n", err)
 		return 125
 	}
 	if err := ensureSandboxRunning(ctx, client, sandbox); err != nil {
@@ -372,7 +372,7 @@ func (r *Runner) environmentRun(ctx context.Context, args []string) int {
 	}
 	plan, environment, workspacePath, memory, err := loadEnvironmentCreatePlan(options)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env run: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env run: %s\n", err)
 		return 1
 	}
 	defer clear(environment)
@@ -476,12 +476,12 @@ func (r *Runner) environmentRemove(ctx context.Context, args []string) int {
 	}
 	plan, err := loadEnvironmentPlan(options.paths, options.arguments)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env rm: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env rm: %s\n", err)
 		return 1
 	}
 	plan, workspacePath, _, err := prepareEnvironmentCreatePlan(plan, options.paths, options.name)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx env rm: %s\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn env rm: %s\n", err)
 		return 1
 	}
 	request := buildEnvironmentCreateRequest(plan, nil, workspacePath, 0)

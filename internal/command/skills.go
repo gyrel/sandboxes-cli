@@ -15,7 +15,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const skillsUsage = `Usage: rsbx skills COMMAND
+const skillsUsage = `Usage: bourn skills COMMAND
 
 Experimental host-side agent skills store. Gyrel keeps imported skills in its
 own config directory, never inside a sandbox workspace or Docker state.
@@ -33,7 +33,7 @@ names and oversized trees are rejected. Re-importing identical content is a
 no-op; replacing changed content requires --force.
 `
 
-const skillsListUsage = "usage: rsbx skills ls [--format table|json|yaml | --json | --quiet]"
+const skillsListUsage = "usage: bourn skills ls [--format table|json|yaml | --json | --quiet]"
 
 type skillsListOutput struct {
 	Store  string             `json:"store" yaml:"store"`
@@ -66,7 +66,7 @@ func (r *Runner) skills(ctx context.Context, args []string) int {
 	case "update", "upgrade":
 		return r.updateSkills(ctx, args[1:])
 	default:
-		_, _ = fmt.Fprintf(r.Err, "rsbx skills: unknown subcommand %q\n", args[0])
+		_, _ = fmt.Fprintf(r.Err, "bourn skills: unknown subcommand %q\n", args[0])
 		_, _ = fmt.Fprint(r.Err, skillsUsage)
 		return 2
 	}
@@ -91,7 +91,7 @@ func (r *Runner) listSkills(args []string) int {
 	}
 	selected, err := skillsListFormat(*format, *jsonOutput, *quiet)
 	if err != nil {
-		_, _ = fmt.Fprintf(r.Err, "rsbx skills ls: %v\n", err)
+		_, _ = fmt.Fprintf(r.Err, "bourn skills ls: %v\n", err)
 		return 2
 	}
 	report, err := readSkillsList()

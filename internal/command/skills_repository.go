@@ -124,7 +124,7 @@ func (c *repositoryCheckout) Close() {
 }
 
 func cloneSkillRepository(ctx context.Context, repo skillRepository) (*repositoryCheckout, error) {
-	dir, err := os.MkdirTemp("", "rsbx-skills-")
+	dir, err := os.MkdirTemp("", "bourn-skills-")
 	if err != nil {
 		return nil, errors.New("skills: cannot create a temporary checkout directory")
 	}

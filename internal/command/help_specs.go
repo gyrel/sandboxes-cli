@@ -74,24 +74,24 @@ func runHelp() commandHelp {
 			"",
 			"Without --name, the sandbox name is <agent>-<workspace-basename>. An existing sandbox",
 			"with that name is reused only when its agent, image, and workspaces match: on a",
-			"terminal, rsbx asks first; without a terminal, it reuses automatically. --new always",
-			"creates a fresh sandbox. With --name, rsbx reuses and restarts that sandbox unless",
+			"terminal, bourn asks first; without a terminal, it reuses automatically. --new always",
+			"creates a fresh sandbox. With --name, bourn reuses and restarts that sandbox unless",
 			"--new is also set. --replace deletes and recreates an existing --name sandbox.",
-			"With --detach, rsbx creates or starts the sandbox, prints its ID, and exits.",
+			"With --detach, bourn creates or starts the sandbox, prints its ID, and exits.",
 			"--rm removes the sandbox after the attached agent session exits.",
 			"A non-loopback --publish HOST_IP requires a server-side allowlist entry.",
 		},
 		Usage: []string{
-			"rsbx run [flags] [AGENT] [PATH...] [-- AGENT_ARGS...]",
+			"bourn run [flags] [AGENT] [PATH...] [-- AGENT_ARGS...]",
 		},
 		Examples: []string{
-			"rsbx run shell",
-			"rsbx run codex ./project /path/to/docs:ro",
-			"rsbx run shell -- --version",
-			"rsbx run --name dev-shell --detach shell",
+			"bourn run shell",
+			"bourn run codex ./project /path/to/docs:ro",
+			"bourn run shell -- --version",
+			"bourn run --name dev-shell --detach shell",
 			"",
 			"# Create a fresh sandbox even when the name already exists",
-			"rsbx run --new --name clean-shell --detach shell",
+			"bourn run --new --name clean-shell --detach shell",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "allow-network", Value: helpNameStringArray, Description: "allow egress CIDR rule (repeatable; optional udp: prefix)"},
@@ -130,27 +130,27 @@ func createHelp() commandHelp {
 			"",
 			"The first positional argument is a registered agent name (built-in or custom). Omit the path to create a",
 			"sandbox without a workspace bind mount: the agent then works in the container's",
-			"own filesystem instead of on your files. Use \"rsbx run --name SANDBOX\" to attach",
+			"own filesystem instead of on your files. Use \"bourn run --name SANDBOX\" to attach",
 			"to the agent after creation.",
 			"",
 			"Additional paths may be mounted read-only by appending :ro or :readonly. --clone",
 			"uses a read-only host Git source and a private in-guest clone.",
 		},
 		Usage: []string{
-			"rsbx create AGENT [PATH...] [flags]",
+			"bourn create AGENT [PATH...] [flags]",
 		},
 		Examples: []string{
 			"# Create a sandbox for Claude in the current directory",
-			"rsbx create claude .",
+			"bourn create claude .",
 			"",
 			"# Create a sandbox with a custom name",
-			"rsbx create --name my-project claude /path/to/project",
+			"bourn create --name my-project claude /path/to/project",
 			"",
 			"# Create with additional read-only workspaces",
-			"rsbx create claude . /path/to/docs:ro",
+			"bourn create claude . /path/to/docs:ro",
 			"",
 			"# Create without a workspace bind mount",
-			"rsbx create claude",
+			"bourn create claude",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "allow-network", Value: helpNameStringArray, Description: "allow egress CIDR[:PORT] (repeatable; optional udp: prefix)"},
@@ -187,10 +187,10 @@ func attachHelp() commandHelp {
 			"The sandbox must already exist; a stopped one is started first. The sandbox's",
 			"agent command is used unless --shell is set.",
 		},
-		Usage: []string{"rsbx attach SANDBOX [flags]"},
+		Usage: []string{"bourn attach SANDBOX [flags]"},
 		Examples: []string{
 			"# Attach to a sandbox by name",
-			"rsbx attach my-sandbox",
+			"bourn attach my-sandbox",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for attach"},
@@ -211,13 +211,13 @@ func cpHelp() commandHelp {
 			"-L follows a top-level source symbolic link; nested links remain rejected.",
 			"Copying host content into a sandbox prints a note naming the copied basenames because the daemon user can read those host paths.",
 		},
-		Usage: []string{"rsbx cp SRC... DST [flags]"},
+		Usage: []string{"bourn cp SRC... DST [flags]"},
 		Examples: []string{
 			"# Copy a file from host to sandbox",
-			"rsbx cp ./config.json my-sandbox:/home/user/",
+			"bourn cp ./config.json my-sandbox:/home/user/",
 			"",
 			"# Copy a file from sandbox to host",
-			"rsbx cp my-sandbox:/home/user/output.log ./",
+			"bourn cp my-sandbox:/home/user/output.log ./",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "L", Name: "follow-link", Description: "follow a top-level source symbolic link"},
@@ -237,16 +237,16 @@ func execHelp() commandHelp {
 			"The local daemon/runtime provides no per-exec privilege escalation: --privileged is",
 			"rejected explicitly instead of being ignored. --detach-keys is accepted for parity",
 			"with the reference CLI, which applies it only to an interactive cloud exec.",
-			"Exit status is that of the command. rsbx exits 125 if it could not run the command,",
+			"Exit status is that of the command. bourn exits 125 if it could not run the command,",
 			"for example because the sandbox does not exist.",
 		},
-		Usage: []string{"rsbx exec [flags] SANDBOX COMMAND [ARG...]"},
+		Usage: []string{"bourn exec [flags] SANDBOX COMMAND [ARG...]"},
 		Examples: []string{
 			"# Open a shell inside a sandbox",
-			"rsbx exec -it my-sandbox bash",
+			"bourn exec -it my-sandbox bash",
 			"",
 			"# Run as root",
-			"rsbx exec -u root my-sandbox apt-get update",
+			"bourn exec -u root my-sandbox apt-get update",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "d", Name: "detach", Description: "detached mode (not supported)"},
@@ -271,18 +271,18 @@ func listHelp() commandHelp {
 			"table is the default; --json is equivalent to --format json; -q prints only names.",
 			"--limit N returns at most N sandboxes (1-1000); without it every sandbox is listed.",
 		},
-		Usage:   []string{"rsbx ls [flags]"},
+		Usage:   []string{"bourn ls [flags]"},
 		Aliases: []string{helpAliasList},
 		Examples: []string{
-			"rsbx ls",
-			"rsbx ls --json",
-			"rsbx ls --limit 10 --format yaml",
+			"bourn ls",
+			"bourn ls --json",
+			"bourn ls --limit 10 --format yaml",
 			"",
 			"# Names only, for scripting",
-			"rsbx ls -q",
+			"bourn ls -q",
 			"",
 			"# Machine-readable output",
-			"rsbx ls --format json",
+			"bourn ls --format json",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
@@ -299,18 +299,18 @@ func stopHelp() commandHelp {
 		Description: []string{
 			"Stop one or more running sandboxes without removing them.",
 			"",
-			"Stopped sandboxes retain their state and can be restarted with \"rsbx run\".",
+			"Stopped sandboxes retain their state and can be restarted with \"bourn run\".",
 			"Flags may appear before, between or after sandbox names; use -- to end flag parsing.",
 			"Structured output is an array of {action, resource, name} records, matching sbx stop --json.",
 		},
-		Usage: []string{"rsbx stop SANDBOX... [flags]"},
+		Usage: []string{"bourn stop SANDBOX... [flags]"},
 		Examples: []string{
-			"rsbx stop my-sandbox",
-			"rsbx stop --format json api",
-			"rsbx stop api --format json",
+			"bourn stop my-sandbox",
+			"bourn stop --format json api",
+			"bourn stop api --format json",
 			"",
 			"# Stop several at once",
-			"rsbx stop one two",
+			"bourn stop one two",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
@@ -336,18 +336,18 @@ func removeHelp() commandHelp {
 			"",
 			"Host-mount directories and persistent storage are kept. This action cannot be undone.",
 		},
-		Usage:   []string{"rsbx rm [SANDBOX...] [flags]"},
+		Usage:   []string{"bourn rm [SANDBOX...] [flags]"},
 		Aliases: []string{"rm, remove, delete"},
 		Examples: []string{
-			"rsbx rm my-sandbox",
-			"rsbx rm --force api",
-			"rsbx rm api --force",
+			"bourn rm my-sandbox",
+			"bourn rm --force api",
+			"bourn rm api --force",
 			"",
 			"# Remove several at once",
-			"rsbx rm one two",
+			"bourn rm one two",
 			"",
 			"# Remove every sandbox without asking",
-			"rsbx rm --all --force",
+			"bourn rm --all --force",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameAll, Description: "Remove all sandboxes"},
@@ -387,19 +387,19 @@ func pruneHelp() commandHelp {
 			"--force skips confirmation and escalates teardown of owned running sandboxes; it",
 			"never widens ownership, containment or filter scope. This action cannot be undone.",
 		},
-		Usage: []string{"rsbx prune [flags]"},
+		Usage: []string{"bourn prune [flags]"},
 		Examples: []string{
 			"# Show the validated plan (ids only)",
-			"rsbx prune --dry-run",
+			"bourn prune --dry-run",
 			"",
 			"# Remove stopped sandboxes without asking",
-			"rsbx prune --force --filter status=stopped",
+			"bourn prune --force --filter status=stopped",
 			"",
 			"# Include running sandboxes (stop then remove)",
-			"rsbx prune --force --all",
+			"bourn prune --force --all",
 			"",
 			"# Only sandboxes stopped before a point in time",
-			"rsbx prune --filter until=168h",
+			"bourn prune --filter until=168h",
 		},
 		Flags: []commandFlagHelp{
 			{Name: dryRunName, Description: "Print the validated plan without removing anything"},
@@ -427,16 +427,16 @@ func portsHelp() commandHelp {
 			"Supported protocols: tcp, tcp4, tcp6, udp, udp4, udp6.",
 			"A non-loopback HOST_IP requires a server-side allowlist entry.",
 		},
-		Usage: []string{"rsbx ports SANDBOX [flags]"},
+		Usage: []string{"bourn ports SANDBOX [flags]"},
 		Examples: []string{
 			"# List published ports",
-			"rsbx ports my-sandbox",
+			"bourn ports my-sandbox",
 			"",
 			"# Publish sandbox port 8080 to an ephemeral host port",
-			"rsbx ports my-sandbox --publish 8080",
+			"bourn ports my-sandbox --publish 8080",
 			"",
 			"# Unpublish a port",
-			"rsbx ports my-sandbox --unpublish 3000:8080",
+			"bourn ports my-sandbox --unpublish 3000:8080",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
@@ -451,7 +451,7 @@ func portsHelp() commandHelp {
 func daemonHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Manage the local sandboxesd daemon."},
-		Usage:       []string{"rsbx daemon COMMAND"},
+		Usage:       []string{"bourn daemon COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "log-level", Description: "Show or change sandboxesd's per-category log levels"},
 			{Name: "restart", Description: "Restart the sandboxesd daemon"},
@@ -460,7 +460,7 @@ func daemonHelp() commandHelp {
 			{Name: "stop", Description: "Stop the sandboxesd daemon"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for daemon"}},
-		Footer: "Use \"rsbx daemon COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn daemon COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -470,7 +470,7 @@ func daemonStartHelp() commandHelp {
 			"Start the local daemon in the foreground; use --detach to run it in the",
 			"background with logs in <state>/daemon.log.",
 		},
-		Usage: []string{"rsbx daemon start [flags]"},
+		Usage: []string{"bourn daemon start [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "d", Name: helpNameDetach, Description: "Run the daemon in the background"},
 			{Short: "h", Name: helpCommand, Description: "help for daemon start"},
@@ -484,11 +484,11 @@ func daemonStopHelp() commandHelp {
 		Description: []string{
 			"Stop the local daemon. A stopped daemon is not an error.",
 			"",
-			"A daemon started outside 'rsbx daemon start' is stopped only after its identity",
+			"A daemon started outside 'bourn daemon start' is stopped only after its identity",
 			"is proven from the control record or the live socket peer. If identity cannot be",
 			"proven, stop refuses and explains how to stop the daemon manually.",
 		},
-		Usage: []string{"rsbx daemon stop [flags]"},
+		Usage: []string{"bourn daemon stop [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for daemon stop"},
 		},
@@ -498,7 +498,7 @@ func daemonStopHelp() commandHelp {
 func daemonRestartHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Stop the proven local daemon process, then start a new one."},
-		Usage:       []string{"rsbx daemon restart [flags]"},
+		Usage:       []string{"bourn daemon restart [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "d", Name: helpNameDetach, Description: "Run the daemon in the background"},
 			{Short: "h", Name: helpCommand, Description: "help for daemon restart"},
@@ -515,14 +515,14 @@ func daemonLogLevelHelp() commandHelp {
 			"sets every category.",
 		},
 		Usage: []string{
-			"rsbx daemon log-level [LEVEL]",
-			"rsbx daemon log-level set TARGET LEVEL",
+			"bourn daemon log-level [LEVEL]",
+			"bourn daemon log-level set TARGET LEVEL",
 		},
 		Examples: []string{
-			"rsbx daemon log-level",
-			"rsbx daemon log-level set general debug",
-			"rsbx daemon log-level set all info",
-			"rsbx daemon log-level warn",
+			"bourn daemon log-level",
+			"bourn daemon log-level set general debug",
+			"bourn daemon log-level set all info",
+			"bourn daemon log-level warn",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for daemon log-level"},
@@ -537,7 +537,7 @@ func daemonStatusHelp() commandHelp {
 			"status, socket and logs, plus pid, version, api_version, sandboxes, running,",
 			"stopped and error when available.",
 		},
-		Usage: []string{"rsbx daemon status [flags]"},
+		Usage: []string{"bourn daemon status [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
 			{Short: "h", Name: helpCommand, Description: "help for daemon status"},
@@ -549,7 +549,7 @@ func daemonStatusHelp() commandHelp {
 func diagnoseHelp() commandHelp {
 	return commandHelp{
 		Description: []string{
-			"Diagnose common issues with your rsbx installation.",
+			"Diagnose common issues with your bourn installation.",
 			"",
 			"Checks host installation, platform, storage and daemon connection. JSON and YAML",
 			"use sbx's flat report schema: version, checks[] with name, status, message, detail",
@@ -577,19 +577,19 @@ func diagnoseHelp() commandHelp {
 			"member, line and offset of each hit without the matched data.",
 			"Use --verify BUNDLE to scan an existing archive the same way.",
 		},
-		Usage: []string{"rsbx diagnose [flags]", "rsbx diagnose --bundle [flags]"},
+		Usage: []string{"bourn diagnose [flags]", "bourn diagnose --bundle [flags]"},
 		Examples: []string{
-			"rsbx diagnose",
+			"bourn diagnose",
 			"",
 			"# Print the report as JSON",
-			"rsbx diagnose --format json",
+			"bourn diagnose --format json",
 			"",
 			"# Write a redacted bundle for a GitHub issue",
-			"rsbx diagnose --bundle --since 30m",
+			"bourn diagnose --bundle --since 30m",
 			"",
 			"# Hash names and verify before attaching",
-			"rsbx diagnose --bundle --paranoid --out /tmp/report.tar.gz",
-			"rsbx diagnose --verify /tmp/report.tar.gz",
+			"bourn diagnose --bundle --paranoid --out /tmp/report.tar.gz",
+			"bourn diagnose --verify /tmp/report.tar.gz",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "bundle", Description: "Write a redacted diagnostic bundle archive instead of the host report"},
@@ -617,7 +617,7 @@ func envHelp() commandHelp {
 			"",
 			"Environment values are never displayed.",
 		},
-		Usage: []string{"rsbx env COMMAND"},
+		Usage: []string{"bourn env COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: commandCreate, Description: "Create a sandbox environment from sbxenv.yaml"},
 			{Name: "exec", Description: "Execute a command inside a sandbox environment"},
@@ -626,7 +626,7 @@ func envHelp() commandHelp {
 			{Name: "run", Description: "Create (if needed) and attach to a sandbox environment"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for env"}},
-		Footer: "Use \"rsbx env COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn env COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -641,7 +641,7 @@ func envPlanHelp() commandHelp {
 			"listings; use --env-args-file for sensitive values. This is a static preview only;",
 			"it does not apply changes or inspect daemon state.",
 		},
-		Usage: []string{"rsbx env plan [PATH...] [flags]"},
+		Usage: []string{"bourn env plan [PATH...] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameEnvArg, Value: helpNameStringArray, Description: "set a declared environment argument (repeatable; overrides files)"},
 			{Name: helpNameEnvArgsFile, Value: helpNameStringArray, Description: helpEnvArgsFileDescription},
@@ -658,7 +658,7 @@ func envCreateHelp() commandHelp {
 			"Apply the supported environment plan and create a sandbox without attaching.",
 			"Unsupported fields fail closed.",
 		},
-		Usage: []string{"rsbx env create [PATH...] [flags]"},
+		Usage: []string{"bourn env create [PATH...] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameEnvArg, Value: helpNameStringArray, Description: helpEnvArgDescription},
 			{Name: helpNameEnvArgsFile, Value: helpNameStringArray, Description: helpEnvArgsFileDescription},
@@ -676,11 +676,11 @@ func envExecHelp() commandHelp {
 			"Runs a command in a matching existing environment sandbox, starting it if stopped.",
 			"Without --, positional arguments are the command and the environment path defaults",
 			"to the current directory.",
-			"Execution flags match rsbx exec, including its explicit rejection of --privileged",
+			"Execution flags match bourn exec, including its explicit rejection of --privileged",
 			"because the local daemon/runtime cannot add per-exec privileges. --detach-keys is",
 			"accepted for parity; the reference CLI applies it only to an interactive cloud exec.",
 		},
-		Usage: []string{"rsbx env exec [flags] [PATH...] [-- COMMAND [ARG...]]"},
+		Usage: []string{"bourn env exec [flags] [PATH...] [-- COMMAND [ARG...]]"},
 		Flags: []commandFlagHelp{
 			{Short: "d", Name: helpNameDetach, Description: "detached mode (not supported)"},
 			{Name: "detach-keys", Value: helpValueString, Description: "override the key sequence for detaching a container (cloud interactive exec only)"},
@@ -706,7 +706,7 @@ func envRunHelp() commandHelp {
 			"Create an environment if absent, then start and attach to its configured agent.",
 			"Existing matching sandboxes are reused without re-provisioning.",
 		},
-		Usage: []string{"rsbx env run [PATH...] [flags] [-- AGENT-ARGS...]"},
+		Usage: []string{"bourn env run [PATH...] [flags] [-- AGENT-ARGS...]"},
 		Flags: []commandFlagHelp{
 			{Short: "d", Name: helpNameDetach, Description: "start without attaching"},
 			{Name: helpNameEnvArg, Value: helpNameStringArray, Description: helpEnvArgDescription},
@@ -725,7 +725,7 @@ func envRemoveHelp() commandHelp {
 			"Remove the sandbox matching this environment's name, agent, and workspace.",
 			"Global credential bindings are not removed.",
 		},
-		Usage: []string{"rsbx env rm [PATH...] [flags]"},
+		Usage: []string{"bourn env rm [PATH...] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameEnvArg, Value: helpNameStringArray, Description: helpEnvArgDescription},
 			{Name: helpNameEnvArgsFile, Value: helpNameStringArray, Description: helpEnvArgsFileDescription},
@@ -741,12 +741,12 @@ func envRemoveHelp() commandHelp {
 func loginHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Sign in to Docker."},
-		Usage:       []string{"rsbx login [flags]"},
+		Usage:       []string{"bourn login [flags]"},
 		Examples: []string{
-			"rsbx login",
+			"bourn login",
 			"",
 			"# Non-interactive sign-in, for CI",
-			"echo \"$DOCKER_PAT\" | rsbx login --username me --password-stdin",
+			"echo \"$DOCKER_PAT\" | bourn login --username me --password-stdin",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for login"},
@@ -759,12 +759,12 @@ func loginHelp() commandHelp {
 func logoutHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Stop running local sandboxes and sign out of Docker."},
-		Usage:       []string{"rsbx logout [flags]"},
+		Usage:       []string{"bourn logout [flags]"},
 		Examples: []string{
-			"rsbx logout",
+			"bourn logout",
 			"",
 			"# Skip the confirmation prompt",
-			"rsbx logout --force",
+			"bourn logout --force",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "Skip confirmation prompt"},
@@ -776,7 +776,7 @@ func logoutHelp() commandHelp {
 func mcpHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Register and manage MCP servers for use with sandbox sessions."},
-		Usage:       []string{"rsbx mcp COMMAND"},
+		Usage:       []string{"bourn mcp COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: helpNameAdd, Description: "Register an MCP server"},
 			{Name: commandAuth, Description: "Authorize MCP servers"},
@@ -788,14 +788,14 @@ func mcpHelp() commandHelp {
 			{Name: commandUnload, Description: "Unload an MCP server from a running sandbox"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for mcp"}},
-		Footer: "Use \"rsbx mcp COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn mcp COMMAND --help\" for more information about a command.",
 	}
 }
 
 func mcpListHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"List registered MCP servers."},
-		Usage:       []string{"rsbx mcp ls [flags]"},
+		Usage:       []string{"bourn mcp ls [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: "output format: table or json"},
 			{Short: "h", Name: helpCommand, Description: "help for mcp ls"},
@@ -812,12 +812,12 @@ func mcpAddHelp() commandHelp {
 			"",
 			"Local stdio servers are registered with --command. Remote servers use --url.",
 			"Both remote header flags accept host-vault references only; literal values are",
-			"rejected. Store values with rsbx secret set mcp:NAME:PLACEHOLDER. Remote servers",
+			"rejected. Store values with bourn secret set mcp:NAME:PLACEHOLDER. Remote servers",
 			"are limited to the daemon's allowed hosts.",
 		},
 		Usage: []string{
-			"rsbx mcp add NAME --command EXECUTABLE [--args ARG] [--dir PATH]",
-			"rsbx mcp add NAME --url https://HOST/mcp [--header|--secret-header 'Name: value with ${PLACEHOLDER}']",
+			"bourn mcp add NAME --command EXECUTABLE [--args ARG] [--dir PATH]",
+			"bourn mcp add NAME --url https://HOST/mcp [--header|--secret-header 'Name: value with ${PLACEHOLDER}']",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "args", Value: helpNameStringArray, Description: "comma-separated MCP executable arguments (repeatable)"},
@@ -847,7 +847,7 @@ func mcpCallHelp() commandHelp {
 			"Requests daemon-trusted approval before invoking the host MCP server. Argument",
 			"values are hidden in the prompt; do not pass secrets.",
 		},
-		Usage: []string{"rsbx mcp call SANDBOX SERVER TOOL [flags]"},
+		Usage: []string{"bourn mcp call SANDBOX SERVER TOOL [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: "args", Value: helpValueString, Description: "JSON object passed to the tool (default {})"},
 			{Short: "h", Name: helpCommand, Description: "help for mcp call"},
@@ -858,7 +858,7 @@ func mcpCallHelp() commandHelp {
 func mcpRemoveHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Remove an MCP server registration."},
-		Usage:       []string{"rsbx mcp rm NAME [flags]"},
+		Usage:       []string{"bourn mcp rm NAME [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameForce, Description: "skip confirmation"},
 			{Short: "h", Name: helpCommand, Description: "help for mcp rm"},
@@ -877,7 +877,7 @@ func policyHelp() commandHelp {
 			"",
 			"Default is allow-all, matching the Docker sbx baseline; deny-all remains selectable.",
 		},
-		Usage: []string{"rsbx policy COMMAND"},
+		Usage: []string{"bourn policy COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "allow", Description: "Add an allow rule for sandboxes"},
 			{Name: helpNameCheck, Description: "Check whether policy allows an access request"},
@@ -893,7 +893,7 @@ func policyHelp() commandHelp {
 			{Name: "rm", Description: "Remove a policy rule"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy"}},
-		Footer: "Use \"rsbx policy COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn policy COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -911,16 +911,16 @@ func policyListHelp() commandHelp {
 			"Org rules that remote governance does not enforce are inactive and hidden",
 			"unless --include-inactive is set.",
 		},
-		Usage: []string{"rsbx policy ls [SANDBOX] [flags]"},
+		Usage: []string{"bourn policy ls [SANDBOX] [flags]"},
 		Examples: []string{
-			"rsbx policy ls",
-			"rsbx policy ls my-sandbox",
-			"rsbx policy ls --wide",
-			"rsbx policy ls --json",
-			"rsbx policy ls -q",
-			"rsbx policy ls --type network",
-			"rsbx policy ls --source local --decision deny",
-			"rsbx policy ls --include-inactive",
+			"bourn policy ls",
+			"bourn policy ls my-sandbox",
+			"bourn policy ls --wide",
+			"bourn policy ls --json",
+			"bourn policy ls -q",
+			"bourn policy ls --type network",
+			"bourn policy ls --source local --decision deny",
+			"bourn policy ls --include-inactive",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "created-via", Value: helpValueString, Description: "filter policies by creation method: default, added or provisioned"},
@@ -942,7 +942,7 @@ func policyListHelp() commandHelp {
 func policyInspectHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show one rule by ID or one sandbox's policy in detail."},
-		Usage:       []string{"rsbx policy inspect RULE_ID|SANDBOX [flags]"},
+		Usage:       []string{"bourn policy inspect RULE_ID|SANDBOX [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for policy inspect"},
@@ -954,7 +954,7 @@ func policyInspectHelp() commandHelp {
 func policyLogHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show gateway audit decisions."},
-		Usage:       []string{"rsbx policy log [SANDBOX] [flags]"},
+		Usage:       []string{"bourn policy log [SANDBOX] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for policy log"},
@@ -968,7 +968,7 @@ func policyLogHelp() commandHelp {
 func policyRefreshHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Re-apply the effective policy to running sandboxes."},
-		Usage:       []string{"rsbx policy refresh"},
+		Usage:       []string{"bourn policy refresh"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy refresh"}},
 	}
 }
@@ -979,7 +979,7 @@ func policyResetHelp() commandHelp {
 			"Remove all custom global rules and restore the default profile.",
 			"Sandbox-scoped rules are kept. Confirmation is required unless --force is given.",
 		},
-		Usage: []string{"rsbx policy reset [flags]"},
+		Usage: []string{"bourn policy reset [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "remove custom global rules without confirmation"},
 			{Short: "h", Name: helpCommand, Description: "help for policy reset"},
@@ -992,7 +992,7 @@ func policyApprovalHelp() commandHelp {
 		Description: []string{
 			"Review and respond to pending approvals.",
 		},
-		Usage:   []string{"rsbx policy approval COMMAND"},
+		Usage:   []string{"bourn policy approval COMMAND"},
 		Aliases: []string{},
 		AvailableCommands: []commandSummary{
 			{Name: "inspect", Description: "Inspect a pending approval"},
@@ -1000,14 +1000,14 @@ func policyApprovalHelp() commandHelp {
 			{Name: "respond", Description: "Respond to a pending approval"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy approval"}},
-		Footer: "Use \"rsbx policy approval COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn policy approval COMMAND --help\" for more information about a command.",
 	}
 }
 
 func policyApprovalLsHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"List pending approvals"},
-		Usage:       []string{"rsbx policy approval ls [flags]"},
+		Usage:       []string{"bourn policy approval ls [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
 			{Short: "h", Name: helpCommand, Description: helpForLs},
@@ -1020,7 +1020,7 @@ func policyApprovalLsHelp() commandHelp {
 func policyApprovalInspectHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Inspect a pending approval"},
-		Usage:       []string{"rsbx policy approval inspect APPROVAL-ID [flags]"},
+		Usage:       []string{"bourn policy approval inspect APPROVAL-ID [flags]"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for inspect"}},
 	}
 }
@@ -1028,7 +1028,7 @@ func policyApprovalInspectHelp() commandHelp {
 func policyApprovalRespondHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Respond to a pending approval"},
-		Usage:       []string{"rsbx policy approval respond APPROVAL-ID --option OPTION-ID [flags]"},
+		Usage:       []string{"bourn policy approval respond APPROVAL-ID --option OPTION-ID [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for respond"},
 			{Name: "option", Value: helpValueString, Description: "Option ID offered by the approval"},
@@ -1045,12 +1045,12 @@ func policyMutateHelp(action string) commandHelp {
 			"global policy when --sandbox is omitted.",
 		},
 		Usage: []string{
-			"rsbx policy " + action + " SANDBOX CIDR[:PORT]",
-			"rsbx policy " + action + " network [--sandbox NAME] CIDR[:PORT]|DOMAIN",
+			"bourn policy " + action + " SANDBOX CIDR[:PORT]",
+			"bourn policy " + action + " network [--sandbox NAME] CIDR[:PORT]|DOMAIN",
 		},
 		Examples: []string{
-			"rsbx policy " + action + " my-sandbox 203.0.113.0/24",
-			"rsbx policy " + action + " network --sandbox my-sandbox example.com",
+			"bourn policy " + action + " my-sandbox 203.0.113.0/24",
+			"bourn policy " + action + " network --sandbox my-sandbox example.com",
 		},
 		Flags: []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy " + action}},
 	}
@@ -1065,7 +1065,7 @@ func policyMutateNetworkHelp(action string) commandHelp {
 			"Add or remove a network policy rule.",
 			"Flags may appear before, between or after arguments; use -- to end flag parsing.",
 		},
-		Usage: []string{"rsbx policy " + action + " network [flags] CIDR[:PORT]|DOMAIN"},
+		Usage: []string{"bourn policy " + action + " network [flags] CIDR[:PORT]|DOMAIN"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for policy " + action + " network"},
 			{Name: helpNameMethod, Value: "strings", Description: "restrict the rule to these HTTP methods (comma list or repeats; ANY matches every method)"},
@@ -1081,7 +1081,7 @@ func policyRemoveNetworkHelp() commandHelp {
 		Description: []string{
 			"Remove a network rule by rule ID, resource, or a positional target.",
 			"",
-			"--id takes the RULE_ID value shown by \"rsbx policy ls --wide\".",
+			"--id takes the RULE_ID value shown by \"bourn policy ls --wide\".",
 			"--resource accepts one or more comma-separated resource values. The",
 			"command resolves every selector before removing anything.",
 			"Pass only one of --id, --resource, or a positional target.",
@@ -1089,12 +1089,12 @@ func policyRemoveNetworkHelp() commandHelp {
 			"HTTP method/path/query selectors narrow a resource or positional",
 			"match; --id cannot be combined with them.",
 		},
-		Usage: []string{"rsbx policy rm network [--sandbox SANDBOX] [flags]"},
+		Usage: []string{"bourn policy rm network [--sandbox SANDBOX] [flags]"},
 		Examples: []string{
-			"rsbx policy ls --wide",
-			"rsbx policy rm network --resource api.example.com:443",
-			"rsbx policy rm network --id rul_1234abcd",
-			"rsbx policy rm network --sandbox my-sandbox --resource api.example.com",
+			"bourn policy ls --wide",
+			"bourn policy rm network --resource api.example.com:443",
+			"bourn policy rm network --id rul_1234abcd",
+			"bourn policy rm network --sandbox my-sandbox --resource api.example.com",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "skip confirmation prompts"},
@@ -1112,7 +1112,7 @@ func policyRemoveNetworkHelp() commandHelp {
 func policyCheckHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Evaluate a request against a sandbox's stored network rules."},
-		Usage:       []string{"rsbx policy check SANDBOX IP PORT [PROTOCOL]"},
+		Usage:       []string{"bourn policy check SANDBOX IP PORT [PROTOCOL]"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy check"}},
 	}
 }
@@ -1123,7 +1123,7 @@ func policyCheckNetworkHelp() commandHelp {
 			"Evaluate an IPv4[:PORT], IPv6[:PORT], domain[:PORT], or http(s) URL target.",
 			"Bare targets without a port default to 443. Exit 0 when allowed, 1 when denied.",
 		},
-		Usage: []string{"rsbx policy check network [flags] TARGET"},
+		Usage: []string{"bourn policy check network [flags] TARGET"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for policy check network"},
@@ -1138,7 +1138,7 @@ func policyCheckNetworkHelp() commandHelp {
 func policyCheckFilesystemHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Evaluate whether a guest path is readable or writable."},
-		Usage:       []string{"rsbx policy check filesystem --sandbox NAME [flags] PATH"},
+		Usage:       []string{"bourn policy check filesystem --sandbox NAME [flags] PATH"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for policy check filesystem"},
 			{Name: helpNameSandbox, Value: helpValueString, Description: "scope the check to one sandbox"},
@@ -1150,7 +1150,7 @@ func policyCheckFilesystemHelp() commandHelp {
 func policyInitHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Set the global default policy profile."},
-		Usage:       []string{"rsbx policy init allow-all|balanced|deny-all"},
+		Usage:       []string{"bourn policy init allow-all|balanced|deny-all"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for policy init"}},
 	}
 }
@@ -1160,10 +1160,10 @@ func policyProfileHelp() commandHelp {
 		Description: []string{
 			"Show the global default policy profile.",
 			"",
-			"Governance policy profiles are listed by \"rsbx policy profile ls\", which",
+			"Governance policy profiles are listed by \"bourn policy profile ls\", which",
 			"fails closed until the daemon exposes profile names.",
 		},
-		Usage: []string{"rsbx policy profile [ls]"},
+		Usage: []string{"bourn policy profile [ls]"},
 		AvailableCommands: []commandSummary{
 			{Name: "ls", Description: "List policy profiles (fails closed; see help)"},
 		},
@@ -1178,11 +1178,11 @@ func policyProfileListHelp() commandHelp {
 			"",
 			"The daemon does not expose governance profile names or the policies attached",
 			"to them, so this command fails closed instead of printing an incomplete list.",
-			"Use \"rsbx policy profile\" to show the global default profile.",
+			"Use \"bourn policy profile\" to show the global default profile.",
 		},
-		Usage:    []string{"rsbx policy profile ls [flags]"},
+		Usage:    []string{"bourn policy profile ls [flags]"},
 		Aliases:  []string{"ls", "list"},
-		Examples: []string{"rsbx policy profile ls", "rsbx policy profile ls --json"},
+		Examples: []string{"bourn policy profile ls", "bourn policy profile ls --json"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for ls"},
@@ -1195,7 +1195,7 @@ func policyProfileListHelp() commandHelp {
 func policyOrgHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show the effective organization policy bundle without changing it."},
-		Usage:       []string{"rsbx policy org [flags]"},
+		Usage:       []string{"bourn policy org [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for policy org"},
@@ -1215,12 +1215,12 @@ func resetHelp() commandHelp {
 			"",
 			"WARNING: this is destructive and cannot be undone.",
 		},
-		Usage: []string{"rsbx reset [flags]"},
+		Usage: []string{"bourn reset [flags]"},
 		Examples: []string{
-			"rsbx reset",
+			"bourn reset",
 			"",
 			"# Skip the confirmation prompt",
-			"rsbx reset --force",
+			"bourn reset --force",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "Skip confirmation prompt"},
@@ -1246,7 +1246,7 @@ func secretHelp() commandHelp {
 			"  creation. Registry credentials are host-only by default and are not injected",
 			"  into sandboxes unless --all-sandboxes or --sandbox is set.",
 		},
-		Usage:   []string{"rsbx secret COMMAND"},
+		Usage:   []string{"bourn secret COMMAND"},
 		Aliases: []string{"secret, secrets"},
 		AvailableCommands: []commandSummary{
 			{Name: commandImport, Description: "Import secrets detected in host environment variables"},
@@ -1256,7 +1256,7 @@ func secretHelp() commandHelp {
 			{Name: "set-custom", Description: "(Experimental) Create or update a custom secret"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for secret"}},
-		Footer: "Use \"rsbx secret COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn secret COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -1279,14 +1279,14 @@ func secretSetHelp() commandHelp {
 			"Cross-host registry authentication endpoints are not supported yet.",
 		},
 		Usage: []string{
-			"rsbx secret set [SERVICE] [flags]",
-			"rsbx secret set --registry HOST --username USER [--password-stdin] [flags]",
+			"bourn secret set [SERVICE] [flags]",
+			"bourn secret set --registry HOST --username USER [--password-stdin] [flags]",
 		},
 		Examples: []string{
-			"rsbx secret set github",
-			"rsbx secret set openai --sandbox my-sandbox",
-			"rsbx secret set openai --oauth",
-			"printf '%s' \"$GHCR_TOKEN\" | rsbx secret set --registry ghcr.io \\",
+			"bourn secret set github",
+			"bourn secret set openai --sandbox my-sandbox",
+			"bourn secret set openai --oauth",
+			"printf '%s' \"$GHCR_TOKEN\" | bourn secret set --registry ghcr.io \\",
 			"  --username USER --password-stdin --all-sandboxes",
 		},
 		Flags: []commandFlagHelp{
@@ -1315,17 +1315,17 @@ func secretRemoveHelp() commandHelp {
 			"stored prints one message and succeeds, so repeated cleanup is safe.",
 		},
 		Usage: []string{
-			"rsbx secret rm [SERVICE] [flags]",
-			"rsbx secret rm --registry HOST [flags]",
-			"rsbx secret rm --all [flags]",
+			"bourn secret rm [SERVICE] [flags]",
+			"bourn secret rm --registry HOST [flags]",
+			"bourn secret rm --all [flags]",
 		},
 		Aliases: []string{"rm, remove, delete, unset"},
 		Examples: []string{
-			"rsbx secret rm",
-			"rsbx secret rm openai",
-			"rsbx secret rm openai --sandbox my-sandbox",
-			"rsbx secret rm openai --oauth",
-			"rsbx secret rm --registry ghcr.io --all-sandboxes --force",
+			"bourn secret rm",
+			"bourn secret rm openai",
+			"bourn secret rm openai --sandbox my-sandbox",
+			"bourn secret rm openai --oauth",
+			"bourn secret rm --registry ghcr.io --all-sandboxes --force",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameAll, Description: "Remove inventoried Gyrel credentials across scopes"},
@@ -1347,14 +1347,14 @@ func secretListHelp() commandHelp {
 			"displayed. Use --global or --sandbox to limit the inventory, and --service to",
 			"filter by provider.",
 		},
-		Usage:   []string{"rsbx secret ls [flags]"},
+		Usage:   []string{"bourn secret ls [flags]"},
 		Aliases: []string{helpAliasList},
 		Examples: []string{
-			"rsbx secret ls",
-			"rsbx secret ls -g",
-			"rsbx secret ls --sandbox my-sandbox",
-			"rsbx secret ls --service github",
-			"rsbx secret ls --json",
+			"bourn secret ls",
+			"bourn secret ls -g",
+			"bourn secret ls --sandbox my-sandbox",
+			"bourn secret ls --service github",
+			"bourn secret ls --json",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatDescription},
@@ -1386,16 +1386,16 @@ func secretImportHelp() commandHelp {
 			"A stored OpenAI OAuth session takes precedence over OPENAI_API_KEY.",
 			"--dry-run never writes and shows only a last-four-character preview.",
 		},
-		Usage: []string{"rsbx secret import [SERVICE] [flags]"},
+		Usage: []string{"bourn secret import [SERVICE] [flags]"},
 		Examples: []string{
 			"# Walk every detected env var, prompting before each import",
-			"rsbx secret import",
+			"bourn secret import",
 			"",
 			"# Non-interactive: import everything detected without prompting",
-			"rsbx secret import --all",
+			"bourn secret import --all",
 			"",
 			"# Preview what would be imported without writing",
-			"rsbx secret import --dry-run",
+			"bourn secret import --dry-run",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameAll, Description: "Import every detected env var without prompting"},
@@ -1418,10 +1418,10 @@ func secretCustomHelp() commandHelp {
 			"target host, the proxy replaces the placeholder with the real secret in the",
 			"request headers — the secret never enters the sandbox directly.",
 		},
-		Usage: []string{"rsbx secret set-custom [flags]"},
+		Usage: []string{"bourn secret set-custom [flags]"},
 		Examples: []string{
 			"# Create a global custom secret. A unique placeholder is generated automatically.",
-			"rsbx secret set-custom --host api.example.com --env API_KEY --value secret123",
+			"bourn secret set-custom --host api.example.com --env API_KEY --value secret123",
 		},
 		Flags: []commandFlagHelp{
 			{Name: "command", Value: helpValueString, Description: "Use a command's standard output as the secret value"},
@@ -1459,7 +1459,7 @@ func settingsHelp() commandHelp {
 			"daemon restart is needed). settings set prints a restart note to stderr for keys",
 			"that require a daemon restart. Unknown keys are rejected.",
 		},
-		Usage: []string{"rsbx settings COMMAND"},
+		Usage: []string{"bourn settings COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "get", Description: "Get the value of a setting"},
 			{Name: "ls", Description: "List settings"},
@@ -1467,7 +1467,7 @@ func settingsHelp() commandHelp {
 			{Name: "unset", Description: "Remove a setting override"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for settings"}},
-		Footer: "Use \"rsbx settings COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn settings COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -1477,7 +1477,7 @@ func settingsListHelp() commandHelp {
 			"List the full setting catalog and the effective source of each value.",
 			"JSON and YAML records use sbx's field names and keep booleans and integers typed.",
 		},
-		Usage: []string{"rsbx settings ls [flags]"},
+		Usage: []string{"bourn settings ls [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for settings ls"},
@@ -1492,7 +1492,7 @@ func settingsGetHelp() commandHelp {
 			"Print one setting value or its full catalog record. --json and --format json",
 			"emit the same typed record as settings ls; without them the scalar is printed.",
 		},
-		Usage: []string{"rsbx settings get KEY [flags]"},
+		Usage: []string{"bourn settings get KEY [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for settings get"},
@@ -1507,7 +1507,7 @@ func settingsSetHelp() commandHelp {
 			"Set a validated setting override in the host settings file.",
 			"A note is printed to stderr when the key requires a daemon restart; the daemon is not restarted.",
 		},
-		Usage: []string{"rsbx settings set KEY VALUE [flags]"},
+		Usage: []string{"bourn settings set KEY VALUE [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for settings set"},
@@ -1519,7 +1519,7 @@ func settingsSetHelp() commandHelp {
 func settingsUnsetHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Remove a setting override and restore the built-in default."},
-		Usage:       []string{"rsbx settings unset KEY"},
+		Usage:       []string{"bourn settings unset KEY"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for settings unset"}},
 	}
 }
@@ -1533,7 +1533,7 @@ func templateHelp() commandHelp {
 			"archives with load. ls and inspect also list the built-in agent template images.",
 			"Template management requires daemon template support (API 0.0.33 or newer).",
 		},
-		Usage: []string{"rsbx template COMMAND"},
+		Usage: []string{"bourn template COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "export", Description: "Write a docker-save archive of a template"},
 			{Name: commandInspect, Description: "Show the pinned image and status of a template"},
@@ -1543,14 +1543,14 @@ func templateHelp() commandHelp {
 			{Name: "save", Description: "Capture a sandbox into a new template image"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for template"}},
-		Footer: "Use \"rsbx template COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn template COMMAND --help\" for more information about a command.",
 	}
 }
 
 func templateListHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"List built-in agent template images."},
-		Usage:       []string{"rsbx template ls [flags]"},
+		Usage:       []string{"bourn template ls [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for template ls"},
@@ -1562,7 +1562,7 @@ func templateListHelp() commandHelp {
 func templateInspectHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show the pinned image, command and status for one template."},
-		Usage:       []string{"rsbx template inspect NAME [flags]"},
+		Usage:       []string{"bourn template inspect NAME [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for template inspect"},
 			{Name: listFormatJSON, Description: helpJSONLowerDescription},
@@ -1580,7 +1580,7 @@ func kitHelp() commandHelp {
 			"local inputs; remote OCI kits, mixins, signatures and MCP allowlists are not",
 			"implemented yet.",
 		},
-		Usage: []string{"rsbx kit COMMAND"},
+		Usage: []string{"bourn kit COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: commandInspect, Description: "Show kit artifact details"},
 			{Name: "ls", Description: "List local .yaml kits"},
@@ -1588,14 +1588,14 @@ func kitHelp() commandHelp {
 			{Name: commandValidate, Description: "Validate a kit artifact"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for kit"}},
-		Footer: "Use \"rsbx kit COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn kit COMMAND --help\" for more information about a command.",
 	}
 }
 
 func kitInspectHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Validate and print a local kit definition."},
-		Usage:       []string{"rsbx kit inspect FILE_OR_DIR [flags]"},
+		Usage:       []string{"bourn kit inspect FILE_OR_DIR [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for kit inspect"},
@@ -1607,7 +1607,7 @@ func kitInspectHelp() commandHelp {
 func kitListHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"List local .yaml kit files in DIR (default: current directory)."},
-		Usage:       []string{"rsbx kit ls [DIR]"},
+		Usage:       []string{"bourn kit ls [DIR]"},
 		Flags:       []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for kit ls"}},
 	}
 }
@@ -1630,17 +1630,17 @@ func kitValidateHelp() commandHelp {
 			"sandboxd nor a signed-in session; it only accepts a local directory or",
 			"ZIP reference, since those are the only ones this check applies to.",
 		},
-		Usage: []string{"rsbx kit validate REFERENCE [flags]"},
+		Usage: []string{"bourn kit validate REFERENCE [flags]"},
 		Examples: []string{
 			"# Validate a directory or archive",
-			"rsbx kit validate ./my-kit",
-			"rsbx kit validate ./my-kit.zip",
+			"bourn kit validate ./my-kit",
+			"bourn kit validate ./my-kit.zip",
 			"",
 			"# Supply the arguments a kit declares",
-			"rsbx kit validate ./my-kit --kit-arg region=eu",
+			"bourn kit validate ./my-kit --kit-arg region=eu",
 			"",
 			"# Validate without sandboxd running or a Docker sign-in",
-			"rsbx kit validate ./my-kit --offline",
+			"bourn kit validate ./my-kit --offline",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
@@ -1662,12 +1662,12 @@ func kitPackHelp() commandHelp {
 			"",
 			"The directory must contain a valid spec.yaml and an optional files/ directory.",
 		},
-		Usage: []string{"rsbx kit pack DIRECTORY [flags]"},
+		Usage: []string{"bourn kit pack DIRECTORY [flags]"},
 		Examples: []string{
-			"rsbx kit pack ./my-kit",
+			"bourn kit pack ./my-kit",
 			"",
 			"# Choose the archive name",
-			"rsbx kit pack ./my-kit --output dist/my-kit.zip",
+			"bourn kit pack ./my-kit --output dist/my-kit.zip",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for pack"},
@@ -1679,8 +1679,8 @@ func kitPackHelp() commandHelp {
 func tuiHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Open the interactive GYREL sandbox dashboard."},
-		Usage:       []string{"rsbx tui [flags]"},
-		Examples:    []string{"rsbx tui"},
+		Usage:       []string{"bourn tui [flags]"},
+		Examples:    []string{"bourn tui"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for tui"},
 			{Name: helpNameRefresh, Value: "duration", Description: "dashboard refresh interval (default 5s)"},
@@ -1714,7 +1714,7 @@ func setupHelp() commandHelp {
 			"Docker CLI. Exit status is non-zero only when a required host component is",
 			"missing.",
 		},
-		Usage: []string{"rsbx setup [flags]"},
+		Usage: []string{"bourn setup [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for setup"},
@@ -1736,7 +1736,7 @@ func skillsHelp() commandHelp {
 			"names and oversized trees are rejected. Re-importing identical content is a",
 			"no-op; replacing changed content requires --force.",
 		},
-		Usage: []string{"rsbx skills COMMAND"},
+		Usage: []string{"bourn skills COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "add, a", Description: "Add skills from a Git repository"},
 			{Name: "ls, list", Description: "List skills imported by Gyrel"},
@@ -1745,7 +1745,7 @@ func skillsHelp() commandHelp {
 			{Name: "update, upgrade", Description: "Update skills added from repositories"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for skills"}},
-		Footer: "Use \"rsbx skills COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn skills COMMAND --help\" for more information about a command.",
 	}
 }
 
@@ -1768,14 +1768,14 @@ func skillsAddHelp() commandHelp {
 			"",
 			"The repository can be specified as a Git URL or as GitHub owner/repository",
 			"shorthand. Skills installed with this command can later be refreshed with",
-			"'rsbx skills update'.",
+			"'bourn skills update'.",
 		},
-		Usage:   []string{"rsbx skills add REPOSITORY [flags]"},
+		Usage:   []string{"bourn skills add REPOSITORY [flags]"},
 		Aliases: []string{"add, a"},
 		Examples: []string{
-			"rsbx skills add https://github.com/anthropics/skills --skill frontend-design",
-			"rsbx skills add anthropics/skills --skill frontend-design --skill pdf",
-			"rsbx skills add https://github.com/anthropics/skills --force",
+			"bourn skills add https://github.com/anthropics/skills --skill frontend-design",
+			"bourn skills add anthropics/skills --skill frontend-design --skill pdf",
+			"bourn skills add https://github.com/anthropics/skills --force",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "Overwrite existing skills without prompting"},
@@ -1790,20 +1790,20 @@ func skillsUpdateHelp() commandHelp {
 		Description: []string{
 			helpExperimentalLine,
 			"",
-			"Download the latest versions of skills installed with 'rsbx skills add'.",
+			"Download the latest versions of skills installed with 'bourn skills add'.",
 			"",
 			"With no names, every skill added from a repository is updated. Specify one or",
-			"more names to update only those skills. Skills installed with 'rsbx skills",
+			"more names to update only those skills. Skills installed with 'bourn skills",
 			"import' must be added from a repository before they can be updated.",
 		},
-		Usage:   []string{"rsbx skills update [SKILL...] [flags]"},
+		Usage:   []string{"bourn skills update [SKILL...] [flags]"},
 		Aliases: []string{"update, upgrade"},
 		Examples: []string{
 			"# Update every skill added from a repository",
-			"rsbx skills update",
+			"bourn skills update",
 			"",
 			"# Update one skill",
-			"rsbx skills update my-skill",
+			"bourn skills update my-skill",
 		},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for update"},
@@ -1814,7 +1814,7 @@ func skillsUpdateHelp() commandHelp {
 func skillsListHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"List skills imported by Gyrel."},
-		Usage:       []string{"rsbx skills ls [flags]"},
+		Usage:       []string{"bourn skills ls [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: helpFormatLowerDescription},
 			{Short: "h", Name: helpCommand, Description: "help for skills ls"},
@@ -1839,7 +1839,7 @@ func skillsImportHelp() commandHelp {
 			"Identical re-imports are no-ops. Use --force only to replace skill content that",
 			"Gyrel already imported; unmanaged directories are never overwritten.",
 		},
-		Usage: []string{"rsbx skills import [flags] [PATH]", "rsbx skills import --dry-run"},
+		Usage: []string{"bourn skills import [flags] [PATH]", "bourn skills import --dry-run"},
 		Flags: []commandFlagHelp{
 			{Name: dryRunName, Description: "preview host skills without importing them"},
 			{Name: "allow-link", Value: "NAME=ABSOLUTE_TARGET", Description: "approve one exact link target (repeatable)"},
@@ -1856,7 +1856,7 @@ func skillsRemoveHelp() commandHelp {
 			"Directories in the skills store that are not recorded in Gyrel's registry are",
 			"never removed. Without --force, an interactive terminal confirmation is required.",
 		},
-		Usage: []string{"rsbx skills rm [flags] NAME"},
+		Usage: []string{"bourn skills rm [flags] NAME"},
 		Flags: []commandFlagHelp{
 			{Short: "f", Name: helpNameForce, Description: "skip confirmation"},
 			{Short: "h", Name: helpCommand, Description: "help for skills rm"},
@@ -1867,10 +1867,10 @@ func skillsRemoveHelp() commandHelp {
 func completionHelp() commandHelp {
 	return commandHelp{
 		Description: []string{
-			"Generate the autocompletion script for rsbx for the specified shell.",
+			"Generate the autocompletion script for bourn for the specified shell.",
 			"See each shell's generated script for details on how to use it.",
 		},
-		Usage: []string{"rsbx completion COMMAND"},
+		Usage: []string{"bourn completion COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: helpNameBash, Description: "Generate the autocompletion script for bash"},
 			{Name: helpNameFish, Description: "Generate the autocompletion script for fish"},
@@ -1878,19 +1878,19 @@ func completionHelp() commandHelp {
 			{Name: helpNameZsh, Description: "Generate the autocompletion script for zsh"},
 		},
 		Flags:  []commandFlagHelp{{Short: "h", Name: helpCommand, Description: "help for completion"}},
-		Footer: "Use \"rsbx completion COMMAND --help\" for more information about a command.",
+		Footer: "Use \"bourn completion COMMAND --help\" for more information about a command.",
 	}
 }
 
 func versionHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show Gyrel Sandboxes version information."},
-		Usage:       []string{"rsbx version [flags]"},
+		Usage:       []string{"bourn version [flags]"},
 		Examples: []string{
-			"rsbx version",
+			"bourn version",
 			"",
 			"# Include daemon and build details",
-			"rsbx version --debug",
+			"bourn version --debug",
 		},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: "Output format: table, json or yaml"},
@@ -1903,7 +1903,7 @@ func versionHelp() commandHelp {
 func mcpLoadHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Attach a previously-registered MCP server to a sandbox's gateway."},
-		Usage:       []string{"rsbx mcp load NAME --sandbox SANDBOX [flags]"},
+		Usage:       []string{"bourn mcp load NAME --sandbox SANDBOX [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for load"},
 			{Name: helpNameSandbox, Value: helpValueString, Description: "Target sandbox name (required)"},
@@ -1914,7 +1914,7 @@ func mcpLoadHelp() commandHelp {
 func mcpUnloadHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Detach an MCP server from a running sandbox's gateway."},
-		Usage:       []string{"rsbx mcp unload NAME --sandbox SANDBOX [flags]"},
+		Usage:       []string{"bourn mcp unload NAME --sandbox SANDBOX [flags]"},
 		Flags: []commandFlagHelp{
 			{Short: "h", Name: helpCommand, Description: "help for unload"},
 			{Name: helpNameSandbox, Value: helpValueString, Description: "Target sandbox name (required)"},
@@ -1925,7 +1925,7 @@ func mcpUnloadHelp() commandHelp {
 func mcpInspectHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show MCP server details."},
-		Usage:       []string{"rsbx mcp inspect NAME [flags]"},
+		Usage:       []string{"bourn mcp inspect NAME [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameFormat, Value: helpValueString, Description: "Output format: table, json or yaml"},
 			{Short: "h", Name: helpCommand, Description: "help for inspect"},
@@ -1937,7 +1937,7 @@ func mcpInspectHelp() commandHelp {
 func mcpAuthHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Authorize registered remote MCP servers through the hosted MCP control plane."},
-		Usage:       []string{"rsbx mcp auth [SERVER] [flags]", "rsbx mcp auth COMMAND"},
+		Usage:       []string{"bourn mcp auth [SERVER] [flags]", "bourn mcp auth COMMAND"},
 		AvailableCommands: []commandSummary{
 			{Name: "rm", Description: "Remove MCP server OAuth credentials"},
 			{Name: daemonStatusCommand, Description: "Show MCP server OAuth status"},
@@ -1957,7 +1957,7 @@ func mcpAuthHelp() commandHelp {
 func mcpAuthStatusHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Show hosted OAuth credential status for registered MCP servers."},
-		Usage:       []string{"rsbx mcp auth status [SERVER] [flags]"},
+		Usage:       []string{"bourn mcp auth status [SERVER] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameAll, Description: mcpAuthAllDescription},
 			{Name: helpNameFormat, Value: helpValueString, Description: mcpAuthFormatDescription},
@@ -1970,7 +1970,7 @@ func mcpAuthStatusHelp() commandHelp {
 func mcpAuthRmHelp() commandHelp {
 	return commandHelp{
 		Description: []string{"Remove hosted OAuth credentials for registered MCP servers."},
-		Usage:       []string{"rsbx mcp auth rm [SERVER] [flags]"},
+		Usage:       []string{"bourn mcp auth rm [SERVER] [flags]"},
 		Flags: []commandFlagHelp{
 			{Name: helpNameAll, Description: mcpAuthAllDescription},
 			{Short: "f", Name: helpNameForce, Description: "Skip confirmation prompts"},

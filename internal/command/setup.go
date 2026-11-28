@@ -29,7 +29,7 @@ const (
 	setupRuntimeDirEnv = "GYREL_RUNTIME_DIR"
 )
 
-const setupUsage = `Usage: rsbx setup [--format table|json|yaml] [--json]
+const setupUsage = `Usage: bourn setup [--format table|json|yaml] [--json]
 
 EXPERIMENTAL: this command may change or be removed in future releases.
 
@@ -126,7 +126,7 @@ func (r *Runner) setup(ctx context.Context, args []string) int {
 
 func (r *Runner) setupPositionalFailure(arg string) int {
 	if arg == "ssh" {
-		_, _ = fmt.Fprintln(r.Err, "rsbx setup ssh: unsupported: SSH client configuration is not implemented; this build performs a read-only host check only")
+		_, _ = fmt.Fprintln(r.Err, "bourn setup ssh: unsupported: SSH client configuration is not implemented; this build performs a read-only host check only")
 		return 1
 	}
 	_, _ = fmt.Fprint(r.Err, setupUsage)

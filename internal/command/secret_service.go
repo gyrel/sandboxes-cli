@@ -96,7 +96,7 @@ func (r *Runner) serviceSecretSet(ctx context.Context, args []string) int {
 		return code
 	}
 	if fs.NArg() > 1 {
-		_, _ = fmt.Fprintf(r.Err, "usage: rsbx secret set SERVICE [--sandbox NAME] [--token VALUE] [%s]\n", oauthFlag)
+		_, _ = fmt.Fprintf(r.Err, "usage: bourn secret set SERVICE [--sandbox NAME] [--token VALUE] [%s]\n", oauthFlag)
 		return 2
 	}
 	service := ""
@@ -412,7 +412,7 @@ func (r *Runner) serviceSecretRemove(ctx context.Context, args []string) int {
 	if fs.NArg() == 2 {
 		*sandboxName = fs.Arg(0)
 		service = normalizeServiceSecret(fs.Arg(1))
-		_, _ = fmt.Fprintf(r.Err, "warning: the positional sandbox scope is deprecated and will be removed in a future release; use rsbx secret rm %s --sandbox %s\n", sanitizeTerminalText(service), sanitizeTerminalText(*sandboxName))
+		_, _ = fmt.Fprintf(r.Err, "warning: the positional sandbox scope is deprecated and will be removed in a future release; use bourn secret rm %s --sandbox %s\n", sanitizeTerminalText(service), sanitizeTerminalText(*sandboxName))
 	} else if fs.NArg() == 1 {
 		service = normalizeServiceSecret(fs.Arg(0))
 	}
@@ -431,13 +431,13 @@ func (r *Runner) serviceSecretRemove(ctx context.Context, args []string) int {
 
 func secretRemovalArgumentError(positionals int, global bool, sandboxName string) (string, int) {
 	if global && sandboxName != "" {
-		return "error: cannot specify both --global and --sandbox\n  try: rsbx secret rm --help", 1
+		return "error: cannot specify both --global and --sandbox\n  try: bourn secret rm --help", 1
 	}
 	if positionals > 1 && (global || sandboxName != "") {
-		return "error: accepts at most 1 SERVICE argument when --global or --sandbox is used\n  try: rsbx secret rm --help", 1
+		return "error: accepts at most 1 SERVICE argument when --global or --sandbox is used\n  try: bourn secret rm --help", 1
 	}
 	if positionals > 2 {
-		return fmt.Sprintf("usage: rsbx secret rm SERVICE [--sandbox NAME] [%s] [--force]", oauthFlag), 2
+		return fmt.Sprintf("usage: bourn secret rm SERVICE [--sandbox NAME] [%s] [--force]", oauthFlag), 2
 	}
 	return "", 0
 }
@@ -673,7 +673,7 @@ func (r *Runner) serviceSecretList(ctx context.Context, args []string) int {
 		return code
 	}
 	if fs.NArg() != 0 {
-		_, _ = fmt.Fprintln(r.Err, "usage: rsbx secret ls [--format table|json|yaml]")
+		_, _ = fmt.Fprintln(r.Err, "usage: bourn secret ls [--format table|json|yaml]")
 		return 2
 	}
 	selected, err := resolveOperationFormat(*format, *jsonOutput)
@@ -798,7 +798,7 @@ func filterSecretList(items []serviceSecretOutput, global bool, sandbox, service
 //nolint:gocognit,gocyclo,cyclop,funlen,maintidx,nestif // command flag parsing and output handling
 func (r *Runner) serviceSecretSetCustom(ctx context.Context, args []string) int {
 	if hasFlag(args, "--cloud") {
-		_, _ = fmt.Fprintln(r.Err, "rsbx secret set-custom: unsupported: --cloud is not supported in this build")
+		_, _ = fmt.Fprintln(r.Err, "bourn secret set-custom: unsupported: --cloud is not supported in this build")
 		return 1
 	}
 	args = reorderFlagArgs(args, map[string]bool{
@@ -831,11 +831,11 @@ func (r *Runner) serviceSecretSetCustom(ctx context.Context, args []string) int 
 		return code
 	}
 	if len(hosts) == 0 {
-		_, _ = fmt.Fprintln(r.Err, "error: --host is required\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --host is required\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if flagWasProvided(fs, "header") || flagWasProvided(fs, "format") {
-		_, _ = fmt.Fprintln(r.Err, "rsbx secret set-custom: unsupported: Gyrel local is vault-only; legacy static headers (--header/--format) are removed")
+		_, _ = fmt.Fprintln(r.Err, "bourn secret set-custom: unsupported: Gyrel local is vault-only; legacy static headers (--header/--format) are removed")
 		return 1
 	}
 	valueProvided := flagWasProvided(fs, "value") || flagWasProvided(fs, "token") || flagWasProvided(fs, "t")
@@ -852,29 +852,29 @@ func (r *Runner) serviceSecretSetCustom(ctx context.Context, args []string) int 
 		count++
 	}
 	if count != 1 {
-		_, _ = fmt.Fprintln(r.Err, "error: exactly one of --value/-t, --ref, or --command is required\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: exactly one of --value/-t, --ref, or --command is required\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if refProvided && *ref == "" || commandProvided && *command == "" {
-		_, _ = fmt.Fprintln(r.Err, "error: --ref and --command require a non-empty value\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --ref and --command require a non-empty value\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if *refresh != "" || *noVerify || *showError {
 		if !refProvided && !commandProvided {
-			_, _ = fmt.Fprintln(r.Err, "error: --refresh, --no-verify, and --show-error require --ref or --command\n  try: rsbx secret set-custom --help")
+			_, _ = fmt.Fprintln(r.Err, "error: --refresh, --no-verify, and --show-error require --ref or --command\n  try: bourn secret set-custom --help")
 			return 2
 		}
 	}
 	if *noVerify && *showError {
-		_, _ = fmt.Fprintln(r.Err, "error: --show-error cannot be combined with --no-verify\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --show-error cannot be combined with --no-verify\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if valueProvided && (*ref != "" || *command != "") {
-		_, _ = fmt.Fprintln(r.Err, "error: --value/-t cannot be combined with --ref or --command\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --value/-t cannot be combined with --ref or --command\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if refProvided && commandProvided {
-		_, _ = fmt.Fprintln(r.Err, "error: --ref and --command cannot be combined\n  try: rsbx secret set-custom --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --ref and --command cannot be combined\n  try: bourn secret set-custom --help")
 		return 2
 	}
 	if valueProvided {
@@ -883,7 +883,7 @@ func (r *Runner) serviceSecretSetCustom(ctx context.Context, args []string) int 
 			secretValue = *token
 		}
 		if secretValue == "" {
-			_, _ = fmt.Fprintln(r.Err, "error: --value/-t requires a non-empty value\n  try: rsbx secret set-custom --help")
+			_, _ = fmt.Fprintln(r.Err, "error: --value/-t requires a non-empty value\n  try: bourn secret set-custom --help")
 			return 2
 		}
 		_, _ = fmt.Fprintln(r.Err, "warning: values passed via --value/-t are visible in shell history")
@@ -938,7 +938,7 @@ func (r *Runner) serviceSecretSetCustom(ctx context.Context, args []string) int 
 			label = hosts[0]
 		}
 		_, _ = fmt.Fprintf(r.Out, "Custom secret %q requires host approval (challenge %s).\n", label, result.ApprovalID)
-		_, _ = fmt.Fprintln(r.Out, "Run 'rsbx policy approval ls' to review pending approvals.")
+		_, _ = fmt.Fprintln(r.Out, "Run 'bourn policy approval ls' to review pending approvals.")
 		return 0
 	}
 	if result.Placeholder != "" {

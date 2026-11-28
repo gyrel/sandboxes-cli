@@ -33,9 +33,9 @@ type egressDecision struct {
 	Rule        string `json:"rule,omitempty"`
 }
 
-const policyLogUsage = "usage: rsbx policy log [SANDBOX] [--type all|network] [--limit N] [--format table|json|yaml]"
+const policyLogUsage = "usage: bourn policy log [SANDBOX] [--type all|network] [--limit N] [--format table|json|yaml]"
 
-const policyInspectUsage = `usage: rsbx policy inspect RULE_ID|SANDBOX [--format table|json|yaml] [--json]
+const policyInspectUsage = `usage: bourn policy inspect RULE_ID|SANDBOX [--format table|json|yaml] [--json]
 
 Show one rule by ID or one sandbox's policy in detail.
 `

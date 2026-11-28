@@ -15,7 +15,7 @@ import (
 	sdk "github.com/gyrel/sandboxes-go-sdk"
 )
 
-const execUsage = `usage: rsbx exec [-i] [-t] [-w DIR] [-e KEY=VALUE] [--env-file FILE] [-u uid[:gid]] SANDBOX COMMAND [ARG...]
+const execUsage = `usage: bourn exec [-i] [-t] [-w DIR] [-e KEY=VALUE] [--env-file FILE] [-u uid[:gid]] SANDBOX COMMAND [ARG...]
 
 Run a command in an existing sandbox, starting it first if it is stopped.
 Flags may appear before, between or after arguments; use -- to end flag parsing.
@@ -32,7 +32,7 @@ Flags:
   -h, --help               show this help
 `
 
-const privilegedUnsupportedMessage = "error: --privileged is not supported by the local daemon/runtime; per-exec privilege escalation is unavailable and was not applied\n  try: rsbx exec --help"
+const privilegedUnsupportedMessage = "error: --privileged is not supported by the local daemon/runtime; per-exec privilege escalation is unavailable and was not applied\n  try: bourn exec --help"
 
 type execOptions struct {
 	workdir    string
@@ -63,7 +63,7 @@ func (r *Runner) exec(ctx context.Context, args []string) int {
 	registerExecFlags(fs, &opts, &envFlags, &envFiles, &interactive, &tty, &detached)
 	err := fs.Parse(reorderExecArgs(args))
 	if detached {
-		_, _ = fmt.Fprintln(r.Err, "error: --detach is not supported for exec; omit -d to run the command in the foreground\n  try: rsbx exec --help")
+		_, _ = fmt.Fprintln(r.Err, "error: --detach is not supported for exec; omit -d to run the command in the foreground\n  try: bourn exec --help")
 		return 125
 	}
 	if err != nil {

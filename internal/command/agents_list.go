@@ -12,7 +12,7 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-const agentsUsage = `usage: rsbx agents [ls|list] [--format table|json|yaml]
+const agentsUsage = `usage: bourn agents [ls|list] [--format table|json|yaml]
 
 List built-in and host-configured custom agents with image, launch command, status, and authentication notes.
 Preview agents can be launched, but have not passed full live-VM and authentication validation.
@@ -39,7 +39,7 @@ func (r *Runner) agents(args []string) int {
 		case strings.HasPrefix(arg, "-"):
 			filtered = append(filtered, arg)
 		default:
-			_, _ = fmt.Fprintf(r.Err, "rsbx agents: unknown subcommand %q\n", arg)
+			_, _ = fmt.Fprintf(r.Err, "bourn agents: unknown subcommand %q\n", arg)
 			_, _ = fmt.Fprint(r.Err, agentsUsage)
 			return 2
 		}

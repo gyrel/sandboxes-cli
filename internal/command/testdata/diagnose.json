@@ -5,7 +5,7 @@
       "name": "CLI binary",
       "status": "pass",
       "message": "found",
-      "detail": "/usr/local/bin/rsbx",
+      "detail": "/usr/local/bin/bourn",
       "hint": ""
     },
     {
@@ -25,7 +25,7 @@
     {
       "name": "Authentication",
       "status": "warn",
-      "message": "not signed in; run rsbx login to enable registry and account features",
+      "message": "not signed in; run bourn login to enable registry and account features",
       "detail": "",
       "hint": ""
     },

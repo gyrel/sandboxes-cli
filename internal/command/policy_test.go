@@ -598,7 +598,7 @@ func TestPolicyCheckNetworkFlagErrors(t *testing.T) {
 		{[]string{"policy", "check", "network", "--protocol", "sctp", "192.0.2.1"}, 2, "protocol must be tcp or udp"},
 		{[]string{"policy", "check", "network", "--format", "xml", "192.0.2.1"}, 2, "invalid format"},
 		{[]string{"policy", "check", "network", "--json", "--format", "yaml", "192.0.2.1"}, 2, "cannot be combined"},
-		{[]string{"policy", "check", "network"}, 2, "usage: rsbx policy check network"},
+		{[]string{"policy", "check", "network"}, 2, "usage: bourn policy check network"},
 		{[]string{"policy", "check", "network", "--sandbox"}, 2, "flag needs an argument"},
 	}
 	for _, tc := range cases {

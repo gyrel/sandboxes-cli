@@ -378,8 +378,8 @@ func TestDiagnoseIssueWriterPropagatesErrors(t *testing.T) {
 }
 
 func TestDiagnoseFlatMessageAndDetail(t *testing.T) {
-	flat := flattenDiagnoseReport(diagnoseReport{Sections: []diagnoseSection{{Checks: []diagnoseCheck{{Name: "CLI binary", Status: diagnosePass, Detail: "/tmp/rsbx"}}}}})
-	if flat.Checks[0].Message != "found" || flat.Checks[0].Detail != "/tmp/rsbx" {
+	flat := flattenDiagnoseReport(diagnoseReport{Sections: []diagnoseSection{{Checks: []diagnoseCheck{{Name: "CLI binary", Status: diagnosePass, Detail: "/tmp/bourn"}}}}})
+	if flat.Checks[0].Message != "found" || flat.Checks[0].Detail != "/tmp/bourn" {
 		t.Fatalf("check=%+v", flat.Checks[0])
 	}
 }

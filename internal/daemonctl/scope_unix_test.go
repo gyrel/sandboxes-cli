@@ -12,7 +12,7 @@ import (
 )
 
 func TestStopRefusesLiveUnverifiedUnixSocket(t *testing.T) {
-	dir, err := os.MkdirTemp("/tmp", "rsbx-endpoint-")
+	dir, err := os.MkdirTemp("/tmp", "bourn-endpoint-")
 	if err != nil {
 		t.Fatal(err)
 	}

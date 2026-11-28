@@ -297,7 +297,7 @@ func (r *Runner) parsePruneOptions(args []string) (pruneOptions, bool, error) {
 		return pruneOptions{}, false, flagParseError{err: err}
 	}
 	if fs.NArg() != 0 {
-		return pruneOptions{}, false, errors.New("usage: rsbx prune [--dry-run] [-f|--force] [--all] [--filter FILTER] [--allow-unknown-skip] [--format table|json|yaml]")
+		return pruneOptions{}, false, errors.New("usage: bourn prune [--dry-run] [-f|--force] [--all] [--filter FILTER] [--allow-unknown-skip] [--format table|json|yaml]")
 	}
 	selected, err := resolveOperationFormat(*format, *jsonOutput)
 	if err != nil {

@@ -1575,6 +1575,10 @@ func (r *Runner) parseCreateOptions(ctx context.Context, args []string) (createO
 	memory := fs.String("memory", "", "memory limit such as 512m or 2g (empty selects the daemon default)")
 	fs.StringVar(memory, "m", "", "memory limit (alias for --memory)")
 	profile := fs.String("policy-profile", "", "egress profile: allow-all, balanced, deny-all or sbx-compat")
+	fs.StringVar(profile, "profile", "", "egress profile: allow-all, balanced, deny-all or sbx-compat (alias for --policy-profile)")
+	fs.String("pull", "", "image pull policy (always|missing|never)")
+	var staticMCPFlags stringListFlag
+	fs.Var(&staticMCPFlags, "static-mcp", "MCP server names (repeatable or comma-separated)")
 	privileged := fs.Bool("docker", false, "run the dedicated Docker profile")
 	cloneMode := fs.Bool("clone", false, "run the agent on a private in-guest clone of PATH")
 	fs.Bool("no-progress", false, "suppress progress output")

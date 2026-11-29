@@ -208,6 +208,9 @@ type runOptions struct {
 	skills           string
 	skillsOptions    *sdk.SkillsOptions
 	detach           bool
+	detachKeys       string
+	pull             string
+	staticMCP        []string
 	remove           bool
 	clone            bool
 	cloneSourcePath  string
@@ -1016,8 +1019,17 @@ func parseRunValuedFlag(r *Runner, args []string, index int, arg string, opts *r
 	case allowFlag:
 		consumed, err := parseRunListValue(args, index, allowFlag, &opts.allow)
 		return consumed, true, err
-	case policyProfileFlag:
-		consumed, err := parseRunValue(args, index, policyProfileFlag, &opts.profile)
+	case policyProfileFlag, profileFlag:
+		consumed, err := parseRunValue(args, index, arg, &opts.profile)
+		return consumed, true, err
+	case detachKeysFlag:
+		consumed, err := parseRunValue(args, index, detachKeysFlag, &opts.detachKeys)
+		return consumed, true, err
+	case "--pull":
+		consumed, err := parseRunValue(args, index, "--pull", &opts.pull)
+		return consumed, true, err
+	case "--static-mcp":
+		consumed, err := parseRunListValue(args, index, "--static-mcp", &opts.staticMCP)
 		return consumed, true, err
 	case denyFlag:
 		consumed, err := parseRunListValue(args, index, denyFlag, &opts.deny)
@@ -1105,6 +1117,26 @@ func parseRunAssignmentFlag(r *Runner, arg string, opts *runOptions) (int, bool,
 	}
 	if value, ok := strings.CutPrefix(arg, allowFlag+"="); ok {
 		consumed, err := appendRunListValue(allowFlag, value, &opts.allow)
+		return consumed, true, err
+	}
+	if value, ok := strings.CutPrefix(arg, policyProfileFlag+"="); ok {
+		consumed, err := setRunValue(policyProfileFlag, value, &opts.profile)
+		return consumed, true, err
+	}
+	if value, ok := strings.CutPrefix(arg, profileFlag+"="); ok {
+		consumed, err := setRunValue(profileFlag, value, &opts.profile)
+		return consumed, true, err
+	}
+	if value, ok := strings.CutPrefix(arg, detachKeysFlag+"="); ok {
+		consumed, err := setRunValue(detachKeysFlag, value, &opts.detachKeys)
+		return consumed, true, err
+	}
+	if value, ok := strings.CutPrefix(arg, "--pull="); ok {
+		consumed, err := setRunValue("--pull", value, &opts.pull)
+		return consumed, true, err
+	}
+	if value, ok := strings.CutPrefix(arg, "--static-mcp="); ok {
+		consumed, err := appendRunListValue("--static-mcp", value, &opts.staticMCP)
 		return consumed, true, err
 	}
 	if value, ok := strings.CutPrefix(arg, denyFlag+"="); ok {

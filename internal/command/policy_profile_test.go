@@ -10,27 +10,63 @@ import (
 )
 
 func TestCreatePolicyProfile(t *testing.T) {
-	workspace := t.TempDir()
-	sandbox := &recordingCreateSandbox{}
-	var out bytes.Buffer
-	runner := &Runner{Out: &out, Err: &out, NewClient: func(string) (sdk.Client, error) { return fakeClient{sandbox: sandbox}, nil }}
-	if code := runner.Run(context.Background(), []string{"create", "--policy-profile", "allow-all", "--name", "compat", "shell", workspace}); code != 0 {
-		t.Fatalf("exit=%d output=%q", code, out.String())
-	}
-	if sandbox.request.PolicyProfile != "allow-all" || len(sandbox.request.Allow) != 0 {
-		t.Fatalf("request=%+v", sandbox.request)
+	for _, flag := range []string{"--policy-profile", "--profile", "--profile=allow-all"} {
+		workspace := t.TempDir()
+		sandbox := &recordingCreateSandbox{}
+		var out bytes.Buffer
+		runner := &Runner{Out: &out, Err: &out, NewClient: func(string) (sdk.Client, error) { return fakeClient{sandbox: sandbox}, nil }}
+		var args []string
+		if strings.Contains(flag, "=") {
+			args = []string{"create", flag, "--name", "compat", "shell", workspace}
+		} else {
+			args = []string{"create", flag, "allow-all", "--name", "compat", "shell", workspace}
+		}
+		if code := runner.Run(context.Background(), args); code != 0 {
+			t.Fatalf("%s exit=%d output=%q", flag, code, out.String())
+		}
+		if sandbox.request.PolicyProfile != "allow-all" || len(sandbox.request.Allow) != 0 {
+			t.Fatalf("%s request=%+v", flag, sandbox.request)
+		}
 	}
 }
 
 func TestRunPolicyProfile(t *testing.T) {
+	for _, flag := range []string{"--policy-profile", "--profile", "--profile=balanced"} {
+		sandboxes := &runSandbox{}
+		sessions := &fakeSessions{}
+		runner, out, stderr := runTestRunner(t, runClient{sandboxes: sandboxes, sessions: sessions}, "")
+		var args []string
+		if strings.Contains(flag, "=") {
+			args = []string{"run", flag, "--name", "balanced", "shell", t.TempDir()}
+		} else {
+			args = []string{"run", flag, "balanced", "--name", "balanced", "shell", t.TempDir()}
+		}
+		if code := runner.Run(context.Background(), args); code != 0 {
+			t.Fatalf("%s exit=%d stdout=%q stderr=%q", flag, code, out.String(), stderr.String())
+		}
+		if sandboxes.created.PolicyProfile != "balanced" || len(sandboxes.created.Allow) != 0 {
+			t.Fatalf("%s request=%+v", flag, sandboxes.created)
+		}
+	}
+}
+
+func TestRunDetachKeysPullAndStaticMCP(t *testing.T) {
 	sandboxes := &runSandbox{}
 	sessions := &fakeSessions{}
 	runner, out, stderr := runTestRunner(t, runClient{sandboxes: sandboxes, sessions: sessions}, "")
-	if code := runner.Run(context.Background(), []string{"run", "--policy-profile", "balanced", "--name", "balanced", "shell", t.TempDir()}); code != 0 {
+	args := []string{"run", "--detach-keys", "ctrl-a", "--pull", "never", "--static-mcp", "notion,atlassian", "-d", "shell", t.TempDir()}
+	if code := runner.Run(context.Background(), args); code != 0 {
 		t.Fatalf("exit=%d stdout=%q stderr=%q", code, out.String(), stderr.String())
 	}
-	if sandboxes.created.PolicyProfile != "balanced" || len(sandboxes.created.Allow) != 0 {
-		t.Fatalf("request=%+v", sandboxes.created)
+}
+
+func TestCreatePullAndStaticMCP(t *testing.T) {
+	sandbox := &recordingCreateSandbox{}
+	var out bytes.Buffer
+	runner := &Runner{Out: &out, Err: &out, NewClient: func(string) (sdk.Client, error) { return fakeClient{sandbox: sandbox}, nil }}
+	args := []string{"create", "--pull", "never", "--static-mcp", "notion", "shell", t.TempDir()}
+	if code := runner.Run(context.Background(), args); code != 0 {
+		t.Fatalf("exit=%d output=%q", code, out.String())
 	}
 }
 

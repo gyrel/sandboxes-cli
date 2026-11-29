@@ -5,4 +5,5 @@ const (
 	policyProfileDenyAll  = "deny-all"
 	policyProfileBalanced = "balanced"
 	policyProfileCompat   = "sbx-compat"
+	profileFlag           = "--profile"
 )

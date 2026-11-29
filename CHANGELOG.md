@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.0.88 — 2026-11-29
+
+### Added
+
+- `bourn run` and `bourn create` accept `--profile` as an alias for `--policy-profile`, matching the Docker `sbx` baseline syntax.
+- `bourn run` accepts `--detach-keys` for session escape sequence parity (Docker-style default: `ctrl-\`).
+- `bourn run` and `bourn create` accept `--pull` and `--static-mcp`.
+
 ## v0.0.87 — 2026-11-28
 
 ### Changed
